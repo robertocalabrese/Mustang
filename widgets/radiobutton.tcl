@@ -990,9 +990,10 @@ _bind _Indicator_Radiobutton <Leave> { ::ms::Hover [_winfo parent %W] %X %Y; bre
 _bind _Indicator_Radiobutton <FocusIn>  { ::ms::radiobutton::Pathname_Cmd [_winfo parent %W] state focus; break }
 _bind _Indicator_Radiobutton <FocusOut> { ::ms::radiobutton::FocusOut     [_winfo parent %W]; break }
 
-# Return/KP_Enter
-_bind _Indicator_Radiobutton <Return>   { ::radiobutton::Pathname_Cmd [_winfo parent %W] invoke; break }
-_bind _Indicator_Radiobutton <KP_Enter> { ::radiobutton::Pathname_Cmd [_winfo parent %W] invoke; break }
+# Return/KP_Enter/space
+_bind _Indicator_Radiobutton <KeyPress-Return>   { ::ms::radiobutton::Pathname_Cmd [_winfo parent %W] invoke; break }
+_bind _Indicator_Radiobutton <KeyPress-KP_Enter> { ::ms::radiobutton::Pathname_Cmd [_winfo parent %W] invoke; break }
+_bind _Indicator_Radiobutton <KeyPress-space>    { ::ms::radiobutton::Pathname_Cmd [_winfo parent %W] invoke; break }
 
 # Tab/Shift-Tab keys
 

@@ -995,8 +995,9 @@ _bind _Indicator_Checkbutton <FocusIn>  { ::ms::checkbutton::Pathname_Cmd [_winf
 _bind _Indicator_Checkbutton <FocusOut> { ::ms::checkbutton::FocusOut     [_winfo parent %W]; break }
 
 # Return/KP_Enter
-_bind _Indicator_Checkbutton <Return>   { ::ms::checkbutton::Pathname_Cmd [_winfo parent %W] invoke; break }
-_bind _Indicator_Checkbutton <KP_Enter> { ::ms::checkbutton::Pathname_Cmd [_winfo parent %W] invoke; break }
+_bind _Indicator_Checkbutton <KeyPress-Return>   { ::ms::checkbutton::Pathname_Cmd [_winfo parent %W] invoke; break }
+_bind _Indicator_Checkbutton <KeyPress-KP_Enter> { ::ms::checkbutton::Pathname_Cmd [_winfo parent %W] invoke; break }
+_bind _Indicator_Checkbutton <KeyPress-space>    { ::ms::checkbutton::Pathname_Cmd [_winfo parent %W] invoke; break }
 
 # Tab/Shift-Tab keys
 
