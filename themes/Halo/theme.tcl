@@ -735,22 +735,19 @@ namespace eval ttk::theme::Halo {
 
         # Note: The layout is useless because the listbox widget doesn't understand styles, at least not natively.
 
-        # Note: 'background', 'borderwidth', 'columns', 'cursor', 'disabledforeground', 'font', 'foreground', justify',
-        #       'preselectbackground', 'preselectforeground', 'relief', 'rows', 'selectbackground' and 'selectforeground'
-        #       will not follow any mapping rules.
+        # Note: 'borderwidth', 'columns', 'cursor', 'font', justify', 'relief' and 'rows' will not follow any mapping rules.
         #       They are not supposed to change when the widget state changes.
 
         # No layout
 
         # Normal state
-        style configure Listbox          -background Background \
+        style configure Listbox          -background White \
                                         -bordercolor Bordercolor \
                                         -borderwidth 2 \
                                             -columns 20 \
                                              -cursor arrow \
-                                 -disabledforeground TextDisabled \
                                                -font BiggerFont \
-                                         -foreground Text \
+                                         -foreground TextAlternate \
                                             -justify left \
                                 -preselectbackground FieldbackgroundFocus \
                                 -preselectforeground FieldbackgroundFocusText \
@@ -759,12 +756,20 @@ namespace eval ttk::theme::Halo {
                                    -selectbackground Accent \
                                   -selectborderwidth 0 \
                                    -selectforeground AccentText \
-                                    -shellbackground Background;
+                                    -shellbackground White;
 
         # Mapping
-        style map Listbox -bordercolor [list background BordercolorBackground \
-                                               disabled BordercolorDisabled \
-                                                  hover Accent];
+        style map Listbox          -background [list      focus FieldbackgroundFocus] \
+                                  -bordercolor [list background BordercolorBackground \
+                                                       disabled BordercolorDisabled \
+                                                          hover Accent] \
+                                   -foreground [list      focus FieldbackgroundFocusText \
+                                                       disabled TextDisabled] \
+                          -preselectbackground [list      focus Highlight] \
+                          -preselectforeground [list      focus HighlightText] \
+                             -selectbackground [list      focus Accent] \
+                            -selectborderwidth [list      focus 0] \
+                             -selectforeground [list      focus AccentText];
 
         ##################
         ##              ##
