@@ -68,11 +68,17 @@
 #### DESCRIPTION:
 #
 # The listbox command creates a new window (given by the *window* argument) and makes it into a listbox widget.
-# A listbox is a widget that displays a list of strings, one per line. When first created, a new listbox has no elements.
-# Elements may be added or deleted using widget's commands described below. In addition, one or more elements may be selected as described below.
-# If a listbox is exporting its selection (see -exportselection option), then it will observe the standard X11 protocols for handling the selection.
-# Listbox selections are available as type **STRING**; the value of the selection will be the text of the selected elements, with newlines separating
-# the elements.
+# A listbox is a widget that displays a list of strings, one per line.
+# One or more elements may be selected as described below.
+# When first created a listbox may or may not have elements, depending if **-values** has been provided or not.
+# If **-values** has been provided, the first element of **-values** will be automatically selected.
+# If a listbox is exporting its selection (see **-exportselection** option), then it will observe the standard
+# **X11** protocols for handling the selection.
+# Listbox selections are available as type **STRING**; the value of the selection will be the text of the selected
+# elements, with newlines separating the elements.
+# At any time the listbox will always have at least one index selected (unless the listbox has no values).
+#
+# This is a complete rewrite of the Tk listbox widget, it doesn't act like it (see the **BINDING** section).
 #
 # Note 1: At the time this command is invoked, there must not exist a window with the same pathname,
 #         but the pathname's parents must exists.
@@ -82,8 +88,9 @@
 #
 # Note 2: Depending on the **-scrollable** option value, two kinds of listbox structures are possible.
 #         The mustang simple listbox (**-scrollable** false) is a single listbox widget.
-#         The mustang scrollable listbox (**-scrollable** true) is a megawidget composed by an hull object (the megawidget container),
-#         a listbox object, two scrollbar objects (displayed only when needed) and two fake scrollbar objects (displayed only when needed).
+#         The mustang scrollable listbox (**-scrollable** true) is a megawidget composed by an hull object
+#         (the megawidget container), a listbox object, two scrollbar objects (displayed only when needed) and
+#         two fake scrollbar objects (displayed only when needed).
 #
 # Additional options, described below, may be specified on the command line to configure aspects of the listbox.
 #
@@ -173,45 +180,17 @@
 #                             It is mainly used to make bindings for widgets that have the same class.
 #
 #                             Note: This option may only be provided while creating the widget.
-#                                   Attempts to change this value after the widget is created by using the **configure** command,
-#                                   will be ignored by mustang.
+#                                   Attempts to change this value after the widget is created by using the **configure**
+#                                   command, will be ignored by mustang.
 #
 #                             If not provided, defaults to **Listbox**.
 #
-# **-cmenu**                  Specifies the contextual menu address that will be assigned to the widget.
-#
-#                             Simple listbox (**-scrollable false**):
-#                                The contextual menu will be assign to the widget.
-#                                If the *cmenu* value is the empty string or invalid, nothing will happen.
-#
-#                             Scrollable listbox (**-scrollable true**):
-#                                The contextual menu will be assign to the *content* object of the megawidget (the *listbox*).
-#                                If the *cmenu* value is the empty string or invalid, nothing will happen.
-#
-#                                The *hull* and *fake scrollbars* objects will use the contextual menu of the widget's toplevel, if any.
-#                                If the developer needs a different contextual menu for them, a variable called
-#                                '::ms::data($short_addr,cmenu,shell)' can be set with a valid contextual menu address in
-#                                order to be used instead of the toplevel one.
-#
-#                                Note: '$short_addr' must be the short address of the listbox widget.
-#                                      See the [tk](/wiki/commands/tk.md) command to know more about short and real address.
-#
-#                                If '::ms::data($short_addr,cmenu,shell)' is set with an empty string or with an invalid
-#                                contextual menu address, it will be ignored and the contextual menu of the widget's toplevel
-#                                (if any) will be used. If the widget's toplevel doesn't have a contextual menu, nothing will happen.
-#
-#                                The *scrollbar* objects are not supposed to have a contextual menu and will not be link with any.
-#
-#                             Note: If '::ms::data($short_addr,cmenu,shell)' is set for a simple listbox widget, it will be silently ignored.
-#
-#                             If not provided, defaults to the empty string.
-#
-#                             See also **-scrollable**.
-#
-# **-columns**                Specifies the desired columns for the window in units of characters in the font given by the **-font** option.
-#                             If the font does not have a uniform width then the width of the character **0** is used in translating from
-#                             character units to screen units.
-#                             If zero or less, then the desired height for the window is made just large enough to hold all the elements in the listbox.
+# **-columns**                Specifies the desired columns for the window in units of characters in the font given by the
+#                             **-font** option.
+#                             If the font does not have a uniform width then the width of the character **0** is used in
+#                             translating from character units to screen units.
+#                             If zero or less, then the desired height for the window is made just large enough to hold all
+#                             the elements in the listbox.
 #
 #                             See also **-rows**.
 #
@@ -221,7 +200,8 @@
 #
 #                             See the [cursors](/wiki/cursors/index.md) wiki page to know which cursors are allowed.
 #
-#                             Note: If the widget's physical state is disabled, the cursor shape upon the listbox will always be the 'arrow'.
+#                             Note: If the widget's physical state is disabled, the cursor shape upon the listbox will always
+#                                   be the 'arrow'.
 #
 #                             Note: This is a styleable option.
 #
@@ -234,31 +214,12 @@
 #                                                            The **-cursor** will not abide by its mapping values, if any.
 #                                                            It is not supposed to change when the widget's dynamyc state changes.
 #
-# **-disabledforeground**     It's a list that specifies the color to use as foreground color to use when drawing a disabled element.
-#                             See the **COLOR OPTION** section to know how this list should be composed.
-#
-#                             Note: It's only meaningful for widgets with a relief that is not **flat** or **solid**.
-#
-#                             Note: It's only meaningful for themes that use the 'clam' engine (like the 'Halo' theme).
-#
-#                             Note: This is a styleable option.
-#
-#                                   If it's provided     --> Styles, mappings and states events cannot change its value.
-#                                                            Only the developer can.
-#
-#                                   If it's not provided --> The widget will follow the **-disabledforeground** specified in its style.
-#                                                            If there isn't one, the **-disabledforeground** of the **Listbox** style
-#                                                            will be used instead.
-#                                                            The **-disabledforeground** will not abide by its mapping values, if any.
-#                                                            It is not supposed to change when the widget's dynamyc state changes.
-#
-#                             See also **-foreground**.
-#
 # **-exportselection**        Specifies whether or not a selection in the widget should also be the X selection.
 #                             The value may have any of the forms accepted by [Tcl_GetBoolean](https://www.tcl-lang.org/man/tcl9.0/TclLib/GetInt.html),
 #                             such as **true**, **false**, **0**, **1**, **yes**, or **no**.
-#                             If the selection is exported, then selecting in the widget deselects the current X selection, selecting outside the
-#                             widget deselects any widget's selection, and the widget will respond to selection retrieval requests when it has a selection.
+#                             If the selection is exported, then selecting in the widget deselects the current X selection,
+#                             selecting outside the widget deselects any widget's selection, and the widget will respond to
+#                             selection retrieval requests when it has a selection.
 #
 #                             If not provided, defaults to **0**.
 #
@@ -354,25 +315,28 @@
 #
 #                             See also **-bordercolor** and **-borderwidth**.
 #
-# **-rows**                   Specifies the desired rows for the window, in units of characters in the font given by the **-font** option.
-#                             If the font does not have a uniform height then the height of the character **0** is used in translating from
-#                             character units to screen units.
-#                             If zero or less, then the desired width for the window is made just large enough to hold all the elements in the listbox.
+# **-rows**                   Specifies the desired rows for the window, in units of characters in the font given by the
+#                             **-font** option.
+#                             If the font does not have a uniform height then the height of the character **0** is used in
+#                             translating from character units to screen units.
+#                             If zero or less, then the desired width for the window is made just large enough to hold all
+#                             the elements in the listbox.
 #
 #                             See also **-columns**.
 #
 # **-scrollable**             Specifies a boolean value indicating wheter or not the widget should be scrollable.
-#                             If **true**, a megawidget structure (with two scrollbars) will be constructed instead of a single listbox widget.
+#                             If **true**, a megawidget structure (with two scrollbars) will be constructed instead of a
+#                             single listbox widget.
 #
 #                             The scrollbars will be automatically managed by Tk with the following rules:
-#                                The horizontal scrollbar is defined to be *needed* each time the widget's *content* width is bigger then
-#                                the widget's *viewport* width and *not needed* when it's not.
+#                                The horizontal scrollbar is defined to be *needed* each time the widget's *content* width is
+#                                bigger than the widget's *viewport* width and *not needed* when it's not.
 #
-#                                The vertical scrollbar is defined to be *needed* each time the widget's *content* height is bigger then
-#                                the widget's *viewport* height and *not needed* when it's not.
+#                                The vertical scrollbar is defined to be *needed* each time the widget's *content* height is
+#                                bigger than the widget's *viewport* height and *not needed* when it's not.
 #
-#                                If a scrollbar is currently needed, then it will be displayed (if it's not already displayed) and it's related
-#                                fake scrollbar will be removed.
+#                                If a scrollbar is currently needed, then it will be displayed (if it's not already displayed)
+#                                and it's related fake scrollbar will be removed.
 #                                If a scrollbar is not currently needed, then it will not be displayed (or removed if it was
 #                                already displayed) and it's related fake scrollbar will be displayed.
 #
@@ -433,23 +397,14 @@
 #                             See also **-selectbackground** and **-selectborderwidth**.
 #
 # **-selectmode**             Specifies one of several styles for manipulating the selection.
-#                             Allowed values are **single**, **browse**, **multiple** or **extended**.
+#                             Allowed values are **single** and **multiple**.
 #                             See the **BINDING** section to know more about the selectmode option.
 #
-#                             If not provided, defaults to **browse**.
-#
-# **-setgrid**                Specifies a boolean value that determines whether this widget controls the resizing grid for its top-level window.
-#                             This option is typically used in text widgets, where the information in the widget has a natural size (the size of
-#                             a character) and it makes sense for the window's dimensions to be integral numbers of these units.
-#                             These natural window sizes form a grid.
-#                             If the **-setgrid** option is set to true then the widget will communicate with the window manager so that when the user
-#                             interactively resizes the top-level window that contains the widget, the dimensions of the window will be displayed to the
-#                             user in grid units and the window size will be constrained to integral numbers of grid units.
-#                             See the section **GRIDDED GEOMETRY MANAGEMENT** in the [wm](/wiki/commands/wm.md) manual entry for more details.
+#                             If not provided, defaults to **single**.
 #
 # **-shellbackground**        It's a list that specifies the color to use as background structure.
-#                             This color will be used in the interspaces between the mustang objects that compose the listbox and should reflects
-#                             the widget's parent background.
+#                             This color will be used in the interspaces between the mustang objects that compose the listbox and
+#                             should reflects the widget's parent background.
 #                             See the **COLOR OPTION** section to know how this list should be composed.
 #
 #                             Note: It's only meaningful for scrollable listbox.
@@ -471,13 +426,13 @@
 #                             See also **-background** and **-foreground**.
 #
 # **-state**                  Specifies the state for the widget.
-#                             Setting it changes the widget's **physical** state and the widget's *look* (because it's a classic widget
-#                             and do not support natively any dynamic states).
+#                             Setting it changes the widget's **physical** state and the widget's *look* (because it's a classic
+#                             widget and do not support natively any dynamic states).
 #
 #                             Allowed states values are **normal** or **disabled**.
 #
-#                             Note that if the listbox is disabled then items may not be inserted or deleted, items are drawn in the **-disabledforeground**
-#                             color, and selection cannot be modified and is not shown (though selection information is retained).
+#                             Note that if the listbox is disabled then items may not be inserted or deleted, and selection cannot
+#                             be modified.
 #
 #                             If not provided, defaults to **normal**.
 #
@@ -510,40 +465,44 @@
 #                             If not provided, defaults to the empty string (meaning no items will be displayed inside the widget).
 #
 # **-xscrollcommand**         Specifies the prefix for a command used to communicate with horizontal scrollbars.
-#                             When the view in the widget's window changes (or whenever anything else occurs that could change the display
-#                             in a scrollbar, such as a change in the total size of the widget's contents), the widget will generate a
-#                             Tcl command by concatenating the scroll command and two numbers.
+#                             When the view in the widget's window changes (or whenever anything else occurs that could change
+#                             the display in a scrollbar, such as a change in the total size of the widget's contents), the widget
+#                             will generate a Tcl command by concatenating the scroll command and two numbers.
 #                             Each of the numbers is a fraction between **0** and **1.0**, which indicates a position in the document.
 #                             **0** indicates the beginning of the document, **1.0** indicates the end, **0.333** indicates a position
 #                             one third the way through the document, and so on.
 #                             The first fraction indicates the first information in the document that is visible in the window, and the
 #                             second fraction indicates the information just after the last portion that is visible.
 #                             The command is then passed to the Tcl interpreter for execution.
-#                             Typically the **-xscrollcommand** option consists of the path name of a scrollbar widget followed by **set**,
-#                             e.g. **.x_scrollbar set**: this will cause the scrollbar to be updated whenever the view in the window changes.
+#                             Typically the **-xscrollcommand** option consists of the path name of a scrollbar widget followed by
+#                             **set**, e.g. **.x_scrollbar set**: this will cause the scrollbar to be updated whenever the view in the
+#                             window changes.
 #                             If this option is not specified, then no command will be executed.
 #
-#                             Note: This option is ignored for scrollable listbox (**-scrollable true**) where its value is set to the empty string.
+#                             Note: This option is ignored for scrollable listbox (**-scrollable true**) where its value is set to the
+#                                   empty string.
 #
 #                             If not specified defaults to the empty string.
 #
 #                             See also **-yscrollcommand** and **-scrollable**.
 #
 # **-yscrollcommand**         Specifies the prefix for a command used to communicate with vertical scrollbars.
-#                             When the view in the widget's window changes (or whenever anything else occurs that could change the display
-#                             in a scrollbar, such as a change in the total size of the widget's contents), the widget will generate a
-#                             Tcl command by concatenating the scroll command and two numbers.
+#                             When the view in the widget's window changes (or whenever anything else occurs that could change
+#                             the display in a scrollbar, such as a change in the total size of the widget's contents), the widget
+#                             will generate a Tcl command by concatenating the scroll command and two numbers.
 #                             Each of the numbers is a fraction between **0** and **1.0**, which indicates a position in the document.
 #                             **0** indicates the beginning of the document, **1.0** indicates the end, **0.333** indicates a position
 #                             one third the way through the document, and so on.
 #                             The first fraction indicates the first information in the document that is visible in the window, and the
 #                             second fraction indicates the information just after the last portion that is visible.
 #                             The command is then passed to the Tcl interpreter for execution.
-#                             Typically the **-yscrollcommand** option consists of the path name of a scrollbar widget followed by **set**,
-#                             e.g. **.y_scrollbar set**: this will cause the scrollbar to be updated whenever the view in the window changes.
+#                             Typically the **-yscrollcommand** option consists of the path name of a scrollbar widget followed by
+#                             **set**, e.g. **.y_scrollbar set**: this will cause the scrollbar to be updated whenever the view in the
+#                             window changes.
 #                             If this option is not specified, then no command will be executed.
 #
-#                             Note: This option is ignored for scrollable listbox (**-scrollable true**) where its value is set to the empty string.
+#                             Note: This option is ignored for scrollable listbox (**-scrollable true**) where its value is set to the
+#                                   empty string.
 #
 #                             If not specified defaults to the empty string.
 #
@@ -562,16 +521,13 @@
 #
 # The following commands are possible for listbox widgets:
 #
-#   *window* **activate** *index*
-#     Sets the active element to the one indicated by *index*.
-#     If *index* is outside the range of elements in the listbox then the closest element is activated.
-#     The active element is drawn as specified by **-activestyle** when the widget has the input focus, and its index may be retrieved
-#     with the index **active**.
-#
 #   *window* **bbox** *index*
 #     Returns a list of four numbers describing the bounding box of the text in the element given by *index*.
-#     The first two elements of the list give the x and y coordinates of the upper-left corner of the screen area covered by the text
-#     (specified in pixels relative to the widget) and the last two elements give the width and height of the area, in pixels.
+#
+#     The first two elements of the list give the x and y coordinates of the upper-left corner of the screen area
+#     covered by the text (specified in pixels relative to the widget) and the last two elements give the width and height
+#     of the area, in pixels.
+#
 #     If no part of the element given by *index* is visible on the screen, or if *index* refers to a non-existent element,
 #     then the result is an empty string; if the element is partially visible, the result gives the full area of the element,
 #     including any parts that are not visible.
@@ -583,7 +539,8 @@
 #   *window* **configure** ?*option*? ?*value*? ?*option* *value*? ... ?*option* *value*?
 #     Query or modify the configuration options of the widget.
 #
-#     If no 'option' is specified, returns a list describing all of the available options with their current theme values and current values.
+#     If no 'option' is specified, returns a list describing all of the available options with their current theme values
+#     and current values.
 #
 #     If an 'option' is specified with no value, then the command returns a list describing the one named option.
 #     This list will be identical to the corresponding sublist of the value returned if no option is specified.
@@ -599,25 +556,30 @@
 #     If there are no elements selected in the listbox then an empty string is returned.
 #
 #   *window* **delete** *first* ?*last*?
-#     Deletes one or more elements of the listbox. *First* and *last* are indices specifying the first and last elements in the range to delete.
-#     If *last* is not specified it defaults to *first*, i.e. a single element is deleted.
+#     Deletes one or more elements of the listbox. *First* and *last* are indices specifying the first and last
+#     elements in the range to delete.
+#     If *last* is not specified only the element at *first* will be deleted.
+#     If the only selected element is deleted, the first element will be selected because one element must always be selected.
+#     Returns an empty string.
 #
 #   *window* **get** *first* ?*last*?
-#     If *last* is omitted, returns the contents of the listbox element indicated by *first*, or an empty string if first refers to a non-existent element.
-#     If *last* is specified, the command returns a list whose elements are all of the listbox elements between *first* and *last*, inclusive.
+#     If *last* is omitted, returns the contents of the listbox element indicated by *first*, or an empty string
+#     if first refers to a non-existent element.
+#     If *last* is specified, the command returns a list whose elements are all of the listbox elements between
+#     *first* and *last*, inclusive.
 #     Both *first* and *last* may have any of the standard forms for indices.
 #
 #   *window* **identify** **element** *x* *y*
-#     Returns the name of the element under the point given by *x* and *y*, or an empty string if the mouse pointer does not lie within any element.
-#     *X* and *y* are pixel coordinates relative to the widget.
+#     Returns the name of the element under the point given by *x* and *y*, or an empty string if the mouse pointer
+#     does not lie within any element. *X* and *y* are pixel coordinates relative to the widget.
 #
 #   *window* **index** *index*
 #     Returns the integer index value that corresponds to *index*.
-#     If *index* is end the return value is a count of the number of elements in the listbox (not the index of the last element).
+#     Integer indexes lesser than **0** or bigger than the last available index will be truncated.
 #
-#   *window* **insert** *index* ?*element* *element* ... *element*?
-#     Inserts zero or more new elements in the list just before the element given by *index*.
-#     If *index* is specified as end then the new elements are added to the end of the list.
+#   *window* **insert** *index* *element* ?*element*? ... ?*element*?
+#     Inserts one or more new elements in the list just before the element given by *index*.
+#     If *index* is specified as **end** then the new elements are added to the end of the list.
 #     Returns an empty string.
 #
 #   *window* **instate** *statespec* ?*script*?
@@ -631,47 +593,19 @@
 #
 #   *window* **see** *index*
 #     Adjust the view in the listbox so that the element given by index is visible.
-#     If the element is already visible then the command has no effect; if the element is near one edge of the window then the
-#     listbox scrolls to bring the element into view at the edge; otherwise the listbox scrolls to center the element.
+#     If the element is already visible then the command has no effect; if the element is near one edge of the
+#     window then the listbox scrolls to bring the element into view at the edge; otherwise the listbox scrolls
+#     to center the element.
 #
 #     Returns an empty string.
 #
-#   *window* **itemcget** *index* *option*
-#     Returns the current value of the item configuration option given by *option*.
-#     *Option* may have any of the values accepted by the itemconfigure command.
-#
-#   *window* **itemconfigure** *index* ?*option*? ?*value*? ?*option value* ... *option value*?
-#     Query or modify the configuration options of an item in the listbox.
-#     If no option is specified, returns a list describing all of the available options for the item (see Tk_ConfigureInfo
-#     for information on the format of this list).
-#     If *option* is specified with no value, then the command returns a list describing the one named option (this list will be identical
-#     to the corresponding sublist of the value returned if no option is specified).
-#     If one or more option-value pairs are specified, then the command modifies the given widget's option(s) to have the given value(s);
-#     in this case the command returns an empty string.
-#     The following options are currently supported for items:
-#
-#        **-background** *color*
-#            Color specifies the background color to use when displaying the item.
-#            It may have any of the forms accepted by mustang.
-#
-#        **-foreground** *color*
-#            Color specifies the foreground color to use when displaying the item.
-#            It may have any of the forms accepted by mustang.
-#
-#        **-selectbackground** *color*
-#            color specifies the background color to use when displaying the item while it is selected.
-#            It may have any of the forms accepted by mustang.
-#
-#        **-selectforeground** *color*
-#            color specifies the foreground color to use when displaying the item while it is selected.
-#            It may have any of the forms accepted by mustang.
-#
 #   *window* **nearest** *y*
-#     Given a y-coordinate within the listbox window, this command returns the index of the (visible) listbox element nearest to that y-coordinate.
+#     Given a y-coordinate within the listbox window, this command returns the index of the (visible) listbox element
+#     nearest to that y-coordinate.
 #
 #   *window* **scan** *option* *args*
 #     This command is used to implement scanning on listboxes.
-#     It has two forms, depending on option:
+#     It has two forms, depending on *option*:
 #
 #        *window* **scan** **mark** *x* *y*
 #            Records x and y and the current view in the listbox window; used in conjunction with later scan dragto commands.
@@ -679,31 +613,52 @@
 #            It returns an empty string.
 #
 #        *window* **scan** **dragto** *x* *y*.
-#            This command computes the difference between its x and y arguments and the x and y arguments to the last scan mark command for the widget.
+#            This command computes the difference between its x and y arguments and the x and y arguments to the last
+#            scan mark command for the widget.
 #            It then adjusts the view by 10 times the difference in coordinates.
-#            This command is typically associated with mouse motion events in the widget, to produce the effect of dragging the list at high speed through the window.
+#            This command is typically associated with mouse motion events in the widget, to produce the effect of dragging
+#            the list at high speed through the window.
 #            The return value is an empty string.
 #
 #   *window* **selection** *option* *arg*
 #     This command is used to adjust the selection within a listbox.
-#     It has several forms, depending on option:
+#     It has several forms, depending on *option*:
 #
-#        *window* **selection** **anchor** *index*
-#            Sets the selection anchor to the element given by *index*.
-#            If *index* refers to a non-existent element, then the closest element is used.
-#            The selection anchor is the end of the selection that is fixed while dragging out a selection with the mouse.
-#            The index **anchor** may be used to refer to the anchor element.
-#
-#        *window* **selection** **clear** *first* ?*last*?
-#            If any of the elements between *first* and *last* (inclusive) are selected, they are deselected.
+#        *window* **selection** **clear** *first* *last*
+#            If any of the elements between *first* and *last* (inclusive) are selected, they will be deselected.
 #            The selection state is not changed for elements outside this range.
+#
+#            Note: If there is only one selected index and this index is between *first* and *last*, nothing will happen.
+#
+#            Note: If all the selected indexes are between *first* and *last*, then every indexes will be deselected except
+#                  the *last* index.
+#
+#            Note: Remember, one index must always be selected at all times, no exceptions.
+#
+#        *window* **selection** **clear** *indexList*
+#            If any of the elements in *indexList* are selected, they will be deselected.
+#            The selection state is not changed for elements outside this range.
+#
+#            Note: If there is only one selected index and this index is among the ones contained in *indexList*,
+#                  nothing will happen.
+#
+#            Note: If all the selected indexes are among the ones contained in *indexList*, then every indexes will be
+#                  deselected except the last one.
+#
+#            Note: Remember, one index must always be selected at all times, no exceptions.
 #
 #        *window* **selection** **includes** *index*
 #            Returns **1** if the element indicated by *index* is currently selected, **0** if it is not.
 #
-#        *window* **selection** **set** *first* ?*last*?
-#            Selects all of the elements in the range between *first* and *last*, inclusive, without affecting the selection state
-#            of elements outside that range.
+#        *window* **selection** **set** *first* *last*
+#            Selects all of the elements in the range between *first* and *last*, inclusive, and clears every index that are not.
+#            It also give the anchor to the *last* index and will position the listbox viewport so that the *last* index will
+#            be viewable.
+#
+#        *window* **selection** **set** *indexList*
+#            Selects all of the elements in the *indexList* and clears every index that are not.
+#            It also give the anchor to the last index of *indexList* and will position the listbox viewport so that the last
+#            index of *indexList* will be viewable.
 #
 #   *window* **size**
 #     Returns a decimal string indicating the total number of elements in the listbox.
@@ -729,7 +684,8 @@
 #        that is visible in the window.
 #
 #     *window* **xview** *index*
-#        Adjusts the view in the window so that the character position given by *index* is displayed at the left edge of the window.
+#        Adjusts the view in the window so that the character position given by *index* is displayed at the left edge
+#        of the window.
 #        Character positions are defined by the width of the character **0**.
 #
 #     *window* **xview** **moveto** *fraction*
@@ -767,7 +723,8 @@
 #        This command shifts the view in the window up or down according to *number* and *what*.
 #
 #        *Number* must be an integer or a float, but not **0**.
-#        If *number* is negative higher information becomes visible, if it is positive then lower information becomes visible.
+#        If *number* is negative higher information becomes visible, if it is positive then lower information becomes
+#        visible.
 #        If **0** is provided, the command will be ignored by mustang.
 #
 #        *what* must be either **pages** or **units**.
@@ -790,7 +747,8 @@
 #     and it is specified with the activate widget's command.
 #
 #   anchor
-#     Indicates the anchor point for the selection, which is set with the selection anchor widget's command.
+#     Indicates the anchor point for the selection, which is set anytime the user selects an element or with
+#     the **selection set** command (the last selected index will be the anchor).
 #
 #   end
 #     Indicates the end of the listbox. For most commands this refers to the last element in the listbox,
@@ -800,8 +758,9 @@
 #     Indicates the element that covers the point in the listbox window specified by x and y (in pixel coordinates).
 #     If no element covers that point, then the closest element to that point is used.
 #
-# Indexes support the same simple interpretation as for the command string index, with simple integer index arithmetic and indexing relative to end.
-# In the widget's command descriptions below, arguments named index, first, and last always contain text indices in one of the above forms.
+# Indexes support the same simple interpretation as for the command string index, with simple integer index arithmetic
+# and indexing relative to end. In the widget's command descriptions below, arguments named *index*, *first*, and *last*
+# always contain text indices in one of the above forms.
 #
 #### STATES:
 #
@@ -822,23 +781,18 @@
 # Mustang automatically creates several bindings for the listboxs in order to facilitate the developer work and
 # augment the user experience at the same time.
 #
-# Much of the behavior of a listbox is determined by its **-selectmode** option, which selects one of four ways
-# of dealing with the selection.
+# Much of the behavior of a listbox is determined by its **-selectmode** option, which selects one of two ways
+# of dealing with the selection, **single** or **multiple**.
 #
-# In every selection modes, clicking button 1 on a preselected element will select the element while clicking on
-# a selected element will deselect it. The same action can be achived using the keyboard by hitting the spacebar,
-# return or KP_Enter keys.
+# In every selection modes, clicking on a preselected element will select the element.
+# The same action can be achived using the keyboard by pressing the **spacebar**, **return** or **KP_Enter** keys.
 #
-# If the selection mode is *single* or *browse*, at most one element can be selected in the listbox at once.
-# In *browse* mode it is also possible to drag the selection with button 1.
-# Clicking button 1 inside a listbox will also give it focus if it has a normal state.
+# If the selection mode is *single*, only one element can be selected in the listbox at once.
+# If the selection mode is *multiple*, any number of elements may be selected at once (including discontiguous ranges).
+# In *multiple* mode a selected element can be deselected without affecting the other selected elements by clicking on
+# it while selected (unless it's the only selected element in which case nothing happen).
 #
-# If the selection mode is *multiple* or *extended*, any number of elements may be selected at once, including
-# discontiguous ranges. Dragging the mouse with button 1 down extends the selection to include all the elements between
-# the anchor and the element under the mouse, inclusive.
-#
-# Most people will probably want to use *browse* mode for single selections and *extended* mode for multiple selections;
-# the other modes appear to be useful only in special situations.
+# Clicking inside a listbox will give it focus if it has a normal state.
 #
 # Any time the set of selected item(s) in the listbox is updated by the user through the keyboard or mouse, the virtual
 # event **ListboxSelect** will be generated. This virtual event will not be generated when adjusting the selection
@@ -863,77 +817,100 @@
 #       for the Y axis, while **Control-TouchpadScroll** events abide by the same rules of the **Control-MouseWheel** for the X axis
 #       and the **Control-Shift-MouseWheel** for the Y axis.
 #
-# 1.  If the widget have an active vertical scrollbar, **MouseWheel** events will scroll one unit towards the top or the bottom of
-#     the widget (depending on the direction of the mousewheel event).
+# 1.  If the widget is scrollable and it has an active vertical scrollbar, **MouseWheel** events will scroll one unit towards the top
+#     or the bottom of the widget (depending on the direction of the mousewheel event).
 #
-#     If the widget doesn't have an active vertical scrollbar, **MouseWheel** events will try to find the innermost widget's scrollable
-#     parent with an active vertical scrollbar and move that scrollbar by one unit up or down (depending on the mousewheel direction).
+#     If the widget is not scrollable but the developer have attached to it a vertical scrollbar, **MouseWheel** events will scroll
+#     one unit towards the top or the bottom of the widget (depending on the direction of the mousewheel event).
+#
+#     In any other cases, **MouseWheel** events will try to find the innermost widget's scrollable parent with an active vertical
+#     scrollbar and move that scrollbar by one unit up or down (depending on the mousewheel direction).
 #     If none of the widget's parents meets the required condition, nothing will happen.
 #
-# 2.  If the widget have an active horizontal scrollbar, **Shift-MouseWheel** events will scroll one unit towards the left or the right
-#     of the widget (depending on the direction of the mousewheel event).
+# 2.  If the widget is scrollable and it has an active horizontal scrollbar, **Shift-MouseWheel** events will scroll one unit towards
+#     the left or the right of the widget (depending on the direction of the mousewheel event).
 #
-#     If the widget doesn't have an active horizontal scrollbar, **Shift-MouseWheel** events will try to find the innermost widget's
-#     scrollable parent with an active horizontal scrollbar and move that scrollbar by one unit left or right (depending on the
-#     mousewheel direction).
+#     If the widget is not scrollable but the developer have attached to it an horizontal scrollbar, **Shift-MouseWheel** events will
+#     scroll one unit towards the left or the right of the widget (depending on the direction of the mousewheel event).
+#
+#     In any other cases, **Shift-MouseWheel** events will try to find the innermost widget's scrollable parent with an active
+#     horizontal scrollbar and move that scrollbar by one unit left or right (depending on the mousewheel direction).
 #     If none of the widget's parents meets the required condition, nothing will happen.
 #
-# 3.  If the widget have an active vertical scrollbar, **Control-MouseWheel** events will scroll one page towards the top or the
-#     bottom of the widget (depending on the direction of the mousewheel event).
+# 3.  If the widget is scrollable and it has an active vertical scrollbar, **Control-MouseWheel** events will scroll one page towards
+#     the top or the bottom of the widget (depending on the direction of the mousewheel event).
 #
-#     If the widget doesn't have an active vertical scrollbar, **Control-MouseWheel** events will try to find the innermost widget's
-#     scrollable parent with an active vertical scrollbar and move that scrollbar by one page up or down (depending on the mousewheel
-#     direction).
+#     If the widget is not scrollable but the developer have attached to it a vertical scrollbar, **Control-MouseWheel** events will
+#     scroll one page towards the top or the bottom of the widget (depending on the direction of the mousewheel event).
+#
+#     In any other cases, **Control-MouseWheel** events will try to find the innermost widget's scrollable parent with an active
+#     vertical scrollbar and move that scrollbar by one page up or down (depending on the mousewheel direction).
 #     If none of the widget's parents meets the required condition, nothing will happen.
 #
-# 4.  If the widget have an active horizontal scrollbar, **Control-Shift-MouseWheel** events will scroll one page towards the left or
-#     the right of the widget (depending on the direction of the mousewheel event).
+# 4.  If the widget is scrollable and it has an active horizontal scrollbar, **Control-Shift-MouseWheel** events will scroll one page
+#     towards the left or the right of the widget (depending on the direction of the mousewheel event).
 #
-#     If the widget doesn't have an active horizontal scrollbar, **Control-Shift-MouseWheel** events will try to find the innermost widget's
-#     scrollable parent with an active horizontal scrollbar and move that scrollbar by one page left or right (depending on the mousewheel
-#     direction).
+#     If the widget is not scrollable but the developer have attached to it an horizontal scrollbar, **Control-Shift-MouseWheel** events
+#     will scroll one page towards the left or the right of the widget (depending on the direction of the mousewheel event).
+#
+#     In any other cases, **Control-Shift-MouseWheel** events will try to find the innermost widget's scrollable parent with an active
+#     horizontal scrollbar and move that scrollbar by one page left or right (depending on the mousewheel direction).
 #     If none of the widget's parents meets the required condition, nothing will happen.
 #
 # 5.  **TouchpadScroll** events may happen on two different planes, horizontal and vertical.
 #     These two planes may involve different widgets depending on the active scrollbars on them and on the touchpad directions.
 #
-#        1 - If the widget have an active horizontal scrollbar, **TouchpadScroll** events along the X axis will try will scroll the widget
-#            scrollbar one unit towards the left or the right (depending on the direction of the touchpad event).
+#        1 - If the widget is scrollable and it has an active horizontal scrollbar, **TouchpadScroll** events along the X axis will scroll
+#            one unit towards the left or the right (depending on the direction of the touchpad event).
 #
-#            If the widget does not have an active horizontal scrollbar, **TouchpadScroll** events along the X axis will try to find the
-#            innermost widget's scrollable parent with an active horizontal scrollbar and move that scrollbar by one unit towards the left
-#            or the right (depending on the direction of the touchpad event).
+#            If the widget is not scrollable but the developer have attached to it an horizontal scrollbar, **TouchpadScroll** events will
+#            scroll one unit towards the left or the right of the widget (depending on the direction of the touchpad event).
+#
+#            In any other cases, **TouchpadScroll** events along the X axis will try to find the innermost widget's scrollable parent with
+#            an active horizontal scrollbar and move that scrollbar by one unit towards the left or the right (depending on the direction
+#            of the touchpad event).
 #            If none of the widget's parents meets the required condition, nothing will happen on the horizontal axis.
 #
-#        2 - If the widget have an active vertical scrollbar, **TouchpadScroll** events along the Y axis will try will scroll the widget
-#            scrollbar one unit towards the top or the bottom (depending on the direction of the touchpad event).
+#        2 - If the widget is scrollable and it has an active vertical scrollbar, **TouchpadScroll** events along the Y axis will scroll
+#            one unit towards the top or the bottom (depending on the direction of the touchpad event).
 #
-#            If the widget does not have an active vertical scrollbar, **TouchpadScroll** events along the Y axis will try to find the
-#            innermost widget's scrollable parent with an active vertical scrollbar and move that scrollbar by one unit towards the top
-#            or the bottom (depending on the direction of the touchpad event).
+#            If the widget is not scrollable but the developer have attached to it a vertical scrollbar, **TouchpadScroll** events will
+#            scroll one unit towards the top or the bottom of the widget (depending on the direction of the touchpad event).
+#
+#            In any other cases, **TouchpadScroll** events along the Y axis will try to find the innermost widget's scrollable parent
+#            with an active vertical scrollbar and move that scrollbar by one unit towards the top or the bottom (depending on the
+#            direction of the touchpad event).
 #            If none of the widget's parents meets the required condition, nothing will happen on the vertical axis.
 #
 # 6.  **Control-TouchpadScroll** events may happen on two different planes, horizontal and vertical.
 #     These two planes may involve different widgets depending on the active scrollbars on them and on the touchpad directions.
 #
-#        1 - If the widget have an active horizontal scrollbar, **Control-TouchpadScroll** events along the X axis will try will scroll the
-#            widget's scrollbar one page towards the left or the right (depending on the direction of the touchpad event).
+#        1 - If the widget is scrollable and it has an active horizontal scrollbar, **Control-TouchpadScroll** events along the X axis
+#            will scroll one page towards the left or the right (depending on the direction of the touchpad event).
 #
-#            If the widget does not have an active horizontal scrollbar, **Control-TouchpadScroll** events along the X axis will try to find
-#            the innermost widget's scrollable parent with an active horizontal scrollbar and move that scrollbar by one page towards the left
-#            or the right (depending on the direction of the touchpad event).
+#            If the widget is not scrollable but the developer have attached to it an horizontal scrollbar, **Control-TouchpadScroll**
+#            events will scroll one page towards the left or the right of the widget (depending on the direction of the touchpad event).
+#
+#            In any other cases, **Control-TouchpadScroll** events along the X axis will try to find the innermost widget's scrollable
+#            parent with an active horizontal scrollbar and move that scrollbar by one page towards the left or the right (depending on
+#            the direction of the touchpad event).
 #            If none of the widget's parents meets the required condition, nothing will happen on the horizontal axis.
 #
-#        2 - If the widget have an active vertical scrollbar, **Control-TouchpadScroll** events along the Y axis will try will scroll the
-#            widget's scrollbar one page towards the top or the bottom (depending on the direction of the touchpad event).
+#        2 - If the widget is scrollable and it has an active vertical scrollbar, **Control-TouchpadScroll** events along the Y axis
+#            will scroll one page towards the top or the bottom (depending on the direction of the touchpad event).
 #
-#            If the widget does not have an active vertical scrollbar, **Control-TouchpadScroll** events along the Y axis will try to find
-#            the innermost widget's scrollable parent with an active vertical scrollbar and move that scrollbar by one page towards the top
-#            or the bottom (depending on the direction of the touchpad event).
+#            If the widget is not scrollable but the developer have attached to it a vertical scrollbar, **Control-TouchpadScroll**
+#            events will scroll one page towards the top or the bottom of the widget (depending on the direction of the touchpad event).
+#
+#            In any other cases, **Control-TouchpadScroll** events along the Y axis will try to find the innermost widget's scrollable
+#            parent with an active vertical scrollbar and move that scrollbar by one page towards the top or the bottom (depending on
+#            the direction of the touchpad event).
 #            If none of the widget's parents meets the required condition, nothing will happen on the vertical axis.
 #
-# 7.  **ContextMenu** events will display the contextual menu associated with the widget.
-#     See the **-cmenu** option for more details.
+# 7.  If the widget have an active vertical scrollbar (scrollable listbox) or a vertical scrollbar was linked to it by the developer
+#     (simple listbox), **B1-MouseWheel** events will scroll one unit towards the top or the bottom of the widget (depending on the
+#     direction of the mousewheel event) and at the same time it will select/deselect the element under the mouse pointer depending
+#     on its current selection state.
 #
 ###### INTERNAL MECHANISM:
 #
@@ -942,60 +919,65 @@
 # Note: Under virtual machines, some of the bindings shortcut keys explained below may be different depending on the virtual
 #       machine program used (Parallels, VirtualBox, VMWare...), on the host machine and on the virtualized operating system in use.
 #
-# 1.  If the current theme follows the **clam** engine (like the 'Halo' theme) and the widget's styleable options (**-borderwidth** and
-#     **-bordercolor**) allows it, everytime the mouse cursor enters the widget it will illuminate its borders to visually indicate that
-#     the user is inside the widget.
+# 1.  If the current theme follows the **clam** engine (like the 'Halo' theme) and the widget's styleable options (**-borderwidth**
+#     and **-bordercolor**) allows it, everytime the mouse cursor enters the widget it will illuminate its borders to visually indicate
+#     that the user is inside the widget.
 #
-# 2.  In *extended* mode, the selected range can be adjusted by pressing the left mouse button with the Shift key down:
-#     this modifies the selection to consist of the elements between the anchor and the element under the mouse, inclusive.
-#     The un-anchored end of this new selection can also be dragged with the button down.
-#     The same action can be achived with the keyboard by pressing **Shift-Up** and **Shift-Down**.
+# 2.  If the mouse is over a listbox row that is not selected, the related element will be illuminated. In mustang, this action is
+#     called preselection. A preselection is only a graphical effect to aid the user and have nothing to do with the actual *selection*
+#     of a listbox element.
 #
-# 3.  In *extended* and *multiple* mode, **Control-a** and **Control-/** (**Command-a** in macOS) selects every element of the listbox.
+#     The **-activestyle** option will determine the visual aid when the mouse is over a selected row.
 #
-# 4.  If the mouse is over a listbox row that is not selected, the related row element will be illuminated. In mustang, this action is
-#     called preselection. A preselection is only a graphical effect to aid the user and have nothing to do with the actual
-#     *selection* of a listbox element.
+# 3.  In *multiple* mode, **B1-Motion** events will select or deselect the elements under the mouse pointer depending on their
+#     selection state.
+#     In *single* mode, **B1-Motion** events will select the element under the mouse pointer and clear the previous selected element.
 #
-#     The **-activestyle** option will determine the visual aid for selected rows.
+# 4.  If the mouse leaves the listbox during a **B1-Motion** event, the window scrolls away from the mouse by one unit, making
+#     information visible that used to be off-screen on the side of the mouse.
+#     The scrolling continues until the mouse re-enters the window, the motion stops, the button is released, or the listbox reach
+#     its first or last element.
+#     In order to do the scrolling, the widget must have an active vertical scrollbar or a vertical scrollbar must have been linked
+#     to it by the developer.
 #
-# 5.  If the mouse leaves the listbox window with the left mouse button pressed, the window scrolls away from the mouse, making information
-#     visible that used to be off-screen on the side of the mouse.
-#     The scrolling continues until the mouse re-enters the window, the button is released, or the end of the listbox is reached.
-#
-# 6.  The middle mouse button may be used for scanning. If it is pressed and dragged over the listbox, the contents
+# 5.  The middle mouse button may be used for scanning. If it is pressed and dragged over the listbox, the contents
 #     of the listbox drag at high speed in the direction the mouse moves.
 #
 # The following behavior will happen if the listbox widget has the focus.
 #
-# 7.  The **Up** or **Down** arrow key, will cause the preselection to move up or down by one element for each keypress.
+# 1.  The selected range can be adjusted by pressing the **Shift-Up** and **Shift-Down** keys:
+#     this modifies the selection to consist of the elements between the anchor and the previous/next element, inclusive.
+#     If the anchor was deselected, it will be re-selected.
 #
-# 8.  The **Left** and **Right** keys move the listbox view left and right by the width of the character 0 for each keypress.
+# 2.  In *multiple* mode, **Control-a** and **Control-/** (**Command-a** in macOS) selects every element of the listbox.
 #
-# 9.  The **Prior** and **Next** keys scrolls the listbox view up and down by one page (the height of the window) for each keypress.
+# 3.  The **Up** or **Down** arrow key, will cause the preselected index to move up or down by one element for each keypress.
 #
-# 10. The **Control-Prior** and **Control-Next** keys scrolls the listbox view left and right by one page (the width of the window)
+# 4.  The **Left** and **Right** keys move the listbox view left and right by the width of the character 0 for each keypress.
+#
+# 5.  The **Prior** and **Next** keys scrolls the listbox view up and down by one page (the height of the window) for each keypress.
+#
+# 6.  The **Control-Prior** and **Control-Next** keys scrolls the listbox view left and right by one page (the width of the window)
 #     for each keypress.
 #
-# 11. The **Home** key scrolls the listbox view to the far left of the entire horizontal viewport.
+# 7.  The **Home** and **Control-Home** keys will position the preselected index to the very first index,
+#     while the **End** and **Control-End** keys will position the preselected index to to the very last index.
 #
-# 12. The **End** key scrolls the listbox view to the far right of the entire horizontal viewport.
+# 8.  In *multiple* mode, the **Shift-Home** keys selects all the rows from the active index (the *anchor* index) to the very first
+#     element, and deselects everything else in the listbox.
+#     In *single* mode, the **Shift-Home** keys selects the very first index of the listbox and it will make it as the new anchor.
+#     It will also deselect the previous selected index.
+#     Note that the listbox view will be scrolled if necessary to show the very first index.
 #
-# 13. The **Control-Home** keys will position the preselected item to the very first item.
+# 9.  In *multiple* mode, the **Shift-End** keys selects all the rows from the active index (the *anchor* index) to the very last
+#     element, and deselects everything else in the listbox.
+#     In *single* mode, the **Shift-Home** keys selects the very last index of the listbox and it will make it as the new anchor.
+#     It will also deselect the previous selected index.
+#     Note that the listbox view will be scrolled if necessary to show the very last index.
 #
-# 14. The **Control-End** keys will position the preselected item to to the very last item.
+# 10. The **Escape** key will reposition the preselected index upon the last selected index.
 #
-# 15. The **Shift-Home** keys selects all the rows from the active item to the very first element, and deselects everything else in
-#     the listbox.
-#     Note that the cursor location will not change with this movement.
-#
-# 16. The **Shift-End** keys selects all the rows from the active item to the very last element, and deselects everything else in
-#     the listbox.
-#     Note that the cursor location will not change with this movement.
-#
-# 17. The **Escape** key removes every selection.
-#
-# 18. The **Tab** key will change the focus to the next focussable widget while **Shift-Tab** key will change it to the previous
+# 11. The **Tab** key will change the focus to the next focussable widget while **Shift-Tab** key will change it to the previous
 #     focussable widget.
 #
 # There are other bindings in place for internal mechanism on the widget like **Activate/Deactivate**, **Configure**, **Destroy**,
@@ -1167,7 +1149,7 @@
 #                     -cursor arrow \
 #                     -relief solid \
 #                       -rows 10 \
-#                 -selectmode extended \
+#                 -selectmode multiple \
 #                      -state normal \
 #                      -style Listbox \
 #                  -takefocus true \
@@ -1234,33 +1216,38 @@ _bind _Simple_Listbox <Activate>   { ::ms::listbox::Pathname_Cmd %W state [list 
 _bind _Simple_Listbox <Deactivate> { ::ms::listbox::Pathname_Cmd %W state [list  background]; break }
 
 # ButtonPress-1
-_bind _Simple_Listbox <B1-Motion>     { ::ms::listbox::B1_Motion    %W %x %y; break }
-_bind _Simple_Listbox <ButtonPress-1> { ::ms::listbox::Begin_Select %W %x %y; break }
-
-# Contextual menu
-_bind _Simple_Listbox <<ContextMenu>> { ::ms::Show_ContextMenu %W %X %Y cmenu; break }
+_bind _Simple_Listbox <ButtonPress-1>   { ::ms::listbox::ButtonPress        %W %x %y; break }
+_bind _Simple_Listbox <B1-Motion>       { ::ms::listbox::ButtonPress_Motion %W %x %y; break }
+_bind _Simple_Listbox <ButtonRelease-1> { ::ms::listbox::ButtonRelease; break }
 
 # Destroy
 _bind _Simple_Listbox <Destroy> { ::ms::listbox::Destroy %W; break }
 
-# Enter/Leave
-_bind _Simple_Listbox <Enter> { ::ms::listbox::Hover %W %X %Y }
-_bind _Simple_Listbox <Leave> { ::ms::listbox::Hover %W %X %Y; break }
+# Escape
+_bind _Simple_Listbox <KeyPress-Escape> { ::ms::listbox::Escape %W; break }
 
 # FocusIn/FocusOut
 _bind _Simple_Listbox <FocusIn>  { ::ms::listbox::FocusIn  %W; break }
 _bind _Simple_Listbox <FocusOut> { ::ms::listbox::FocusOut %W; break }
 
-# If the widget's physical state is normal, move the active row item to the very first item, otherwise don't do anything.
-_bind _Simple_Listbox <<LineTop>>   { ::ms::listbox::Home %W; break }
-_bind _Simple_Listbox <<LineStart>> { ::ms::listbox::Home %W; break }
+# Leave
+_bind _Simple_Listbox <Leave> { ::ms::listbox::Leave %W; break }
 
-# If the widget's physical state is normal, move the active row item to the very last item, otherwise don't do anything.
+# LineBottom/LineEnd
 _bind _Simple_Listbox <<LineBottom>> { ::ms::listbox::End %W; break }
 _bind _Simple_Listbox <<LineEnd>>    { ::ms::listbox::End %W; break }
 
+# LineTop/LineStart
+_bind _Simple_Listbox <<LineTop>>   { ::ms::listbox::Home %W; break }
+_bind _Simple_Listbox <<LineStart>> { ::ms::listbox::Home %W; break }
+
 # Motion
 _bind _Simple_Listbox <Motion> { ::ms::listbox::Motion %W %x %y; break }
+
+# Return/KP_Enter/space
+_bind _Simple_Listbox <KeyPress-space>    { ::ms::listbox::Return %W; break }
+_bind _Simple_Listbox <KeyPress-Return>   { ::ms::listbox::Return %W; break }
+_bind _Simple_Listbox <KeyPress-KP_Enter> { ::ms::listbox::Return %W; break }
 
 # If the widget's physical state is normal, move back or forward the active row item by one row (depending on the key pressed).
 # In any other cases, try to find the innermost widget's scrollable parent with an active vertical scrollbar
@@ -1274,8 +1261,8 @@ _bind _Simple_Listbox <<PrevLine>> { ::ms::listbox::ArrowUp   %W; break }
 # In any other cases, try to find the innermost widget's scrollable parent with an active horizontal scrollbar
 # and move that scrollbar by one unit towards the right or left.
 # If none of the widget's parent meets the required condition, don't do anything.
-_bind _Simple_Listbox <<NextChar>> { ::ms::listbox::Next_Char %W; break }
-_bind _Simple_Listbox <<PrevChar>> { ::ms::listbox::Prev_Char %W; break }
+_bind _Simple_Listbox <<NextChar>> { ::ms::listbox::ArrowRight %W; break }
+_bind _Simple_Listbox <<PrevChar>> { ::ms::listbox::ArrowLeft  %W; break }
 
 # If the widget's physical state is normal and the widget has an active horizontal scrollbar, move one page towards the
 # left or right (depending on the key pressed).
@@ -1290,28 +1277,28 @@ _bind _Simple_Listbox <<PageRight>> { ::ms::listbox::PageRight %W; break }
 # In any other cases, try to find the innermost widget's scrollable parent with an active vertical scrollbar
 # and move that scrollbar by one page towards the left, right, top or bottom.
 # If none of the widget's parent meets the required condition, don't do anything.
-_bind _Simple_Listbox <<PageUp>>    { ::ms::listbox::PageUp    %W; break }
-_bind _Simple_Listbox <<PageDown>>  { ::ms::listbox::PageDown  %W; break }
+_bind _Simple_Listbox <<PageUp>>   { ::ms::listbox::PageUp   %W; break }
+_bind _Simple_Listbox <<PageDown>> { ::ms::listbox::PageDown %W; break }
 
 # Scan
-_bind _Simple_Listbox <<ScanMark>>    { ::ms::Scan_Mark %W %x %y; break }
-_bind _Simple_Listbox <<ScanDrag>>    { ::ms::Scan_Drag %W %x %y; break }
-_bind _Simple_Listbox <<ScanRelease>> { ::ms::Scan_Release; break }
+_bind _Simple_Listbox <<ScanMark>>    { ::ms::ScanMark %W %x %y; break }
+_bind _Simple_Listbox <<ScanDrag>>    { ::ms::ScanDrag %W %x %y; break }
+_bind _Simple_Listbox <<ScanRelease>> { ::ms::ScanRelease; break }
 
-# Select/Unselect all items.
-_bind _Simple_Listbox <<SelectAll>>   { ::ms::listbox::Select_All   %W; break }
-_bind _Simple_Listbox <<SelectNone>>  { ::ms::listbox::Unselect_All %W; break }
+# Select All/Select None all items.
+_bind _Simple_Listbox <<SelectAll>>     { ::ms::listbox::Select_All  %W; break }
+_bind _Simple_Listbox <<SelectNone>>    { ::ms::listbox::Select_None %W; break }
 
 # If the widget's physical state is normal, start selecting from the active item row towards the top or bottom.
-_bind _Simple_Listbox <<SelectNextLine>> { ::ms::listbox::Extend %W  1; break }
-_bind _Simple_Listbox <<SelectPrevLine>> { ::ms::listbox::Extend %W -1; break }
+_bind _Simple_Listbox <<SelectNextLine>> { ::ms::listbox::Shift_ArrowDown %W; break }
+_bind _Simple_Listbox <<SelectPrevLine>> { ::ms::listbox::Shift_ArrowUp   %W; break }
 
 # If the widget's physical state is normal, start selecting from the active item row to the very first or last item.
-_bind _Simple_Listbox <<SelectLineBottom>> { ::ms::listbox::Extend_Home_End %W end; break }
-_bind _Simple_Listbox <<SelectLineTop>>    { ::ms::listbox::Extend_Home_End %W home; break }
+_bind _Simple_Listbox <<SelectLineEnd>>   { ::ms::listbox::Shift_End  %W; break }
+_bind _Simple_Listbox <<SelectLineStart>> { ::ms::listbox::Shift_Home %W; break }
 
-# Select/Unselect one item.
-_bind _Simple_Listbox <<ToggleSelection>> { ::ms::listbox::Select %W; break }
+_bind _Simple_Listbox <<SelectLineBottom>> { ::ms::listbox::Shift_End  %W; break }
+_bind _Simple_Listbox <<SelectLineTop>>    { ::ms::listbox::Shift_Home %W; break }
 
 # Disable the following bindings to prevent Tk to fire them up:
 _bind _Simple_Listbox <<Copy>>                 { break }
@@ -1322,12 +1309,12 @@ _bind _Simple_Listbox <<PrevWord>>             { break }
 # Tab/Shift-Tab keys
 
 # For cycling widgets (forward and backward).
-_bind _Listbox <KeyPress-Tab>       { ::tk::TabToWindow [tk_focusNext %W]; break }
-_bind _Listbox <Shift-KeyPress-Tab> { ::tk::TabToWindow [tk_focusPrev %W]; break }
+_bind _Simple_Listbox <KeyPress-Tab>       { ::tk::TabToWindow [tk_focusNext %W]; break }
+_bind _Simple_Listbox <Shift-KeyPress-Tab> { ::tk::TabToWindow [tk_focusPrev %W]; break }
 
 # For cycling notebook tabs (forward and backward).
-_bind _Listbox <Control-KeyPress-Tab>       { ::ms::notebook::Traverse_Cycle_Tab %W +1; break }
-_bind _Listbox <Control-Shift-KeyPress-Tab> { ::ms::notebook::Traverse_Cycle_Tab %W -1; break }
+_bind _Simple_Listbox <Control-KeyPress-Tab>       { ::ms::notebook::Traverse_Cycle_Tab %W +1; break }
+_bind _Simple_Listbox <Control-Shift-KeyPress-Tab> { ::ms::notebook::Traverse_Cycle_Tab %W -1; break }
 
 # Note: Some OS's define a goofy <Shift-Tab>/<Control-Shift-Tab> keysym.
 
@@ -1336,40 +1323,47 @@ switch -- $::ms::data(windowingsystem) {
     aqua -
     x11  {
         # This is needed for XFree86 systems and macOS.
-        _bind _Listbox <ISO_Left_Tab>         { ::tk::TabToWindow [tk_focusPrev %W]; break }
-        _bind _Listbox <Control-ISO_Left_Tab> { ::ms::notebook::Traverse_Cycle_Tab %W -1; break }
+        _bind _Simple_Listbox <ISO_Left_Tab>         { ::tk::TabToWindow [tk_focusPrev %W]; break }
+        _bind _Simple_Listbox <Control-ISO_Left_Tab> { ::ms::notebook::Traverse_Cycle_Tab %W -1; break }
 
         # This seems to be correct on *some* HP systems.
-        _bind _Listbox <hpBackTab>         { ::tk::TabToWindow [tk_focusPrev %W]; break }
-        _bind _Listbox <Control-hpBackTab> { ::ms::notebook::Traverse_Cycle_Tab %W -1; break }
+        _bind _Simple_Listbox <hpBackTab>         { ::tk::TabToWindow [tk_focusPrev %W]; break }
+        _bind _Simple_Listbox <Control-hpBackTab> { ::ms::notebook::Traverse_Cycle_Tab %W -1; break }
     }
 }
 
 # Mousewheel and Touchpad
 
-# If the widget's vertical scrollbar is active, move the listbox object by one unit up or down
-# (depending on the mousewheel direction).
+# Note: The simple listbox is build without any scrollbar but it doesn't mean that a scrollbar cannot
+#       be linked to it by the developer.
+
+# If a vertical scrollbar is present (and linked with the listbox widget), move the listbox object by one
+# unit up or down (depending on the mousewheel direction).
 # Otherwise, try to find the innermost widget's scrollable parent with an active vertical scrollbar
 # and move that scrollbar by one unit up or down (depending on the mousewheel direction).
 # If none of the widget's parent meets the required condition, don't do anything.
 _bind _Simple_Listbox <MouseWheel> { ::ms::Scroll_Widget_Y %W %D units; break }
 
-# If the widget's horizontal scrollbar is active, move the listbox object by one unit left or right
-# (depending on the mousewheel direction).
+# If an horizontal scrollbar is present (and linked with the listbox widget), move the listbox object by one
+# unit left or right (depending on the mousewheel direction).
 # Otherwise, try to find the innermost widget's scrollable parent with an active horizontal scrollbar
 # and move that scrollbar by one unit left or right (depending on the mousewheel direction).
 # If none of the widget's parent meets the required condition, don't do anything.
 _bind _Simple_Listbox <Shift-MouseWheel> { ::ms::Scroll_Widget_X %W %D units; break }
 
-# If the widget's vertical scrollbar is active, move the listbox object by one page up or down
-# (depending on the mousewheel direction).
+# If a vertical scrollbar is present (and linked with the listbox widget), select/deselect rows by scrolling
+# (depending on their current selection states) and at the same time holding down the left mouse button.
+_bind _Simple_Listbox <B1-MouseWheel> { ::ms::listbox::ButtonPress_MouseWheel %W %D %x %y; break }
+
+# If a vertical scrollbar is present (and linked with the listbox widget), move the listbox object by one
+# page up or down (depending on the  mousewheel direction).
 # Otherwise, try to find the innermost widget's scrollable parent with an active vertical scrollbar
 # and move that scrollbar by one page up or down (depending on the mousewheel direction).
 # If none of the widget's parent meets the required condition, don't do anything.
 _bind _Simple_Listbox <Control-MouseWheel> { ::ms::Scroll_Widget_Y %W %D pages; break }
 
-# If the widget's horizontal scrollbar is active, move the listbox object by one page left or right
-# (depending on the mousewheel direction).
+# If an horizontal scrollbar is present (and linked with the listbox widget), move the listbox object by one
+# page left or right (depending on the mousewheel direction).
 # Otherwise, try to find the innermost widget's scrollable parent with an active horizontal scrollbar
 # and move that scrollbar by one page left or right (depending on the mousewheel direction).
 # If none of the widget's parent meets the required condition, don't do anything.
@@ -1381,14 +1375,14 @@ _bind _Simple_Listbox <Control-Shift-MouseWheel> { ::ms::Scroll_Widget_X %W %D p
 # This binding movement will happen on two different planes, horizontal (1) and vertical (2).
 # These two planes may involve different widgets depending on the active scrollbars on them and on the
 # touchpad direction.
-#   1 - If the widget's horizontal scrollbar is active, move the listbox object by one unit left or right
-#       (depending on the touchpad direction).
+#   1 - If an horizontal scrollbar is present (and linked with the listbox widget), move the listbox object
+#       by one unit left or right (depending on the touchpad direction).
 #       Otherwise, try to find the innermost widget's scrollable parent with an active horizontal scrollbar
 #       and move that scrollbar by one unit left or right (depending on the touchpad direction).
 #       If none of the widget's parent meets the required condition, don't do anything on the horizontal axis.
 #
-#   2 - If the widget's vertical scrollbar is active, move the listbox object by one unit up or down
-#       (depending on the touchpad direction).
+#   2 - If a vertical scrollbar is present (and linked with the listbox widget), move the listbox object
+#       by one unit up or down (depending on the touchpad direction).
 #       Otherwise, try to find the innermost widget's scrollable parent with an active vertical scrollbar
 #       and move that scrollbar by one unit up or down (depending on the touchpad direction).
 #       If none of the widget's parent meets the required condition, don't do anything on the vertical axis.
@@ -1397,14 +1391,14 @@ _bind _Simple_Listbox <TouchpadScroll> { ::ms::Touchpad_Widget %W %# %D units; b
 # This binding movement will happen on two different planes, horizontal (1) and vertical (2).
 # These two planes may involve different widgets depending on the active scrollbars on them and on the
 # touchpad direction.
-#   1 - If the widget's horizontal scrollbar is active, move the listbox object by one page left or right
-#       (depending on the touchpad direction).
+#   1 - If an horizontal scrollbar is present (and linked with the listbox widget), move the listbox object
+#       by one page left or right (depending on the touchpad direction).
 #       Otherwise, try to find the innermost widget's scrollable parent with an active horizontal scrollbar
 #       and move that scrollbar by one page left or right (depending on the touchpad direction).
 #       If none of the widget's parent meets the required condition, don't do anything on the horizontal axis.
 #
-#   2 - If the widget's vertical scrollbar is active, move the listbox object by one page up or down
-#       (depending on the touchpad direction).
+#   2 - If a vertical scrollbar is present (and linked with the listbox widget), move the listbox object by
+#       one page up or down (depending on the touchpad direction).
 #       Otherwise, try to find the innermost widget's scrollable parent with an active vertical scrollbar
 #       and move that scrollbar by one page up or down (depending on the touchpad direction).
 #       If none of the widget's parent meets the required condition, don't do anything on the vertical axis.
@@ -1425,10 +1419,6 @@ _bind _Hull_Listbox <<ContextMenu>> { ::ms::Show_ContextMenu %W %X %Y shell; bre
 
 # Destroy
 _bind _Hull_Listbox <Destroy> { ::ms::listbox::Destroy %W; break }
-
-# Enter/Leave
-_bind _Hull_Listbox <Enter> { ::ms::listbox::Hover %W %X %Y; break }
-_bind _Hull_Listbox <Leave> { ::ms::listbox::Hover %W %X %Y; break }
 
 # Mousewheel and Touchpad
 
@@ -1485,34 +1475,43 @@ _bind _Hull_Listbox <Control-TouchpadScroll> { ::ms::Touchpad_Parent %W %# %D pa
 ##                                      ##
 ##########################################
 
-# ButtonPress-1
-_bind _Scrollable_Listbox <B1-Motion>     { ::ms::listbox::B1_Motion    [_winfo parent %W] %x %y; break }
-_bind _Scrollable_Listbox <ButtonPress-1> { ::ms::listbox::Begin_Select [_winfo parent %W] %x %y; break }
+# Activate/Deactivate
+_bind _Scrollable_Listbox <Activate>   { ::ms::listbox::Pathname_Cmd [_winfo parent %W] state [list !background]; break }
+_bind _Scrollable_Listbox <Deactivate> { ::ms::listbox::Pathname_Cmd [_winfo parent %W] state [list  background]; break }
 
-# Contextual menu
-_bind _Scrollable_Listbox <<ContextMenu>> { ::ms::Show_ContextMenu [_winfo parent %W] %X %Y cmenu; break }
+# ButtonPress-1
+_bind _Scrollable_Listbox <ButtonPress-1>   { ::ms::listbox::ButtonPress        [_winfo parent %W] %x %y; break }
+_bind _Scrollable_Listbox <B1-Motion>       { ::ms::listbox::ButtonPress_Motion [_winfo parent %W] %x %y; break }
+_bind _Scrollable_Listbox <ButtonRelease-1> { ::ms::listbox::ButtonRelease; break }
 
 # Configure
 _bind _Scrollable_Listbox <Configure> { ::ms::listbox::Scrollbar_Update [_winfo parent %W]; break }
 
-# Enter/Leave
-_bind _Scrollable_Listbox <Enter> { ::ms::listbox::Hover [_winfo parent %W] %X %Y }
-_bind _Scrollable_Listbox <Leave> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
+# Escape
+_bind _Scrollable_Listbox <KeyPress-Escape> { ::ms::listbox::Escape [_winfo parent %W]; break }
 
 # FocusIn/FocusOut
 _bind _Scrollable_Listbox <FocusIn>  { ::ms::listbox::FocusIn  [_winfo parent %W]; break }
 _bind _Scrollable_Listbox <FocusOut> { ::ms::listbox::FocusOut [_winfo parent %W]; break }
 
-# If the widget's physical state is normal, move the active row item to the very first item, otherwise don't do anything.
-_bind _Scrollable_Listbox <<LineTop>>   { ::ms::listbox::Home [_winfo parent %W]; break }
-_bind _Scrollable_Listbox <<LineStart>> { ::ms::listbox::Home [_winfo parent %W]; break }
+# Leave
+_bind _Scrollable_Listbox <Leave> { ::ms::listbox::Leave [_winfo parent %W]; break }
 
-# If the widget's physical state is normal, move the active row item to the very last item, otherwise don't do anything.
+# LineBottom/LineEnd.
 _bind _Scrollable_Listbox <<LineBottom>> { ::ms::listbox::End [_winfo parent %W]; break }
 _bind _Scrollable_Listbox <<LineEnd>>    { ::ms::listbox::End [_winfo parent %W]; break }
 
+# LineTop/LineStart
+_bind _Scrollable_Listbox <<LineTop>>   { ::ms::listbox::Home [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<LineStart>> { ::ms::listbox::Home [_winfo parent %W]; break }
+
 # Motion
 _bind _Scrollable_Listbox <Motion> { ::ms::listbox::Motion [_winfo parent %W] %x %y; break }
+
+# Return/KP_Enter/space
+_bind _Scrollable_Listbox <KeyPress-space>    { ::ms::listbox::Return [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <KeyPress-Return>   { ::ms::listbox::Return [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <KeyPress-KP_Enter> { ::ms::listbox::Return [_winfo parent %W]; break }
 
 # If the widget's physical state is normal, move back or forward the active row item by one row (depending on the key pressed).
 # In any other cases, try to find the innermost widget's scrollable parent with an active vertical scrollbar
@@ -1526,8 +1525,8 @@ _bind _Scrollable_Listbox <<PrevLine>> { ::ms::listbox::ArrowUp   [_winfo parent
 # In any other cases, try to find the innermost widget's scrollable parent with an active horizontal scrollbar
 # and move that scrollbar by one unit towards the right or left.
 # If none of the widget's parent meets the required condition, don't do anything.
-_bind _Scrollable_Listbox <<NextChar>> { ::ms::listbox::Next_Char [_winfo parent %W]; break }
-_bind _Scrollable_Listbox <<PrevChar>> { ::ms::listbox::Prev_Char [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<NextChar>> { ::ms::listbox::ArrowRight [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<PrevChar>> { ::ms::listbox::ArrowLeft  [_winfo parent %W]; break }
 
 # If the widget's physical state is normal and the widget has an active horizontal scrollbar, move one page towards the
 # left or right (depending on the key pressed).
@@ -1542,28 +1541,28 @@ _bind _Scrollable_Listbox <<PageRight>> { ::ms::listbox::PageRight [_winfo paren
 # In any other cases, try to find the innermost widget's scrollable parent with an active vertical scrollbar
 # and move that scrollbar by one page towards the left, right, top or bottom.
 # If none of the widget's parent meets the required condition, don't do anything.
-_bind _Scrollable_Listbox <<PageUp>>    { ::ms::listbox::PageUp    [_winfo parent %W]; break }
-_bind _Scrollable_Listbox <<PageDown>>  { ::ms::listbox::PageDown  [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<PageUp>>   { ::ms::listbox::PageUp   [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<PageDown>> { ::ms::listbox::PageDown [_winfo parent %W]; break }
 
 # Scan
-_bind _Scrollable_Listbox <<ScanMark>>    { ::ms::Scan_Mark [_winfo parent %W] %x %y; break }
-_bind _Scrollable_Listbox <<ScanDrag>>    { ::ms::Scan_Drag [_winfo parent %W] %x %y; break }
-_bind _Scrollable_Listbox <<ScanRelease>> { ::ms::Scan_Release; break }
+_bind _Scrollable_Listbox <<ScanMark>>    { ::ms::ScanMark [_winfo parent %W] %x %y; break }
+_bind _Scrollable_Listbox <<ScanDrag>>    { ::ms::ScanDrag [_winfo parent %W] %x %y; break }
+_bind _Scrollable_Listbox <<ScanRelease>> { ::ms::ScanRelease; break }
 
 # Select/Unselect all items.
-_bind _Scrollable_Listbox <<SelectAll>>   { ::ms::listbox::Select_All   [_winfo parent %W]; break }
-_bind _Scrollable_Listbox <<SelectNone>>  { ::ms::listbox::Unselect_All [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<SelectAll>>     { ::ms::listbox::Select_All  [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<SelectNone>>    { ::ms::listbox::Select_None [_winfo parent %W]; break }
 
 # If the widget's physical state is normal, start selecting from the active item row towards the top or bottom.
-_bind _Scrollable_Listbox <<SelectNextLine>> { ::ms::listbox::Extend [_winfo parent %W]  1; break }
-_bind _Scrollable_Listbox <<SelectPrevLine>> { ::ms::listbox::Extend [_winfo parent %W] -1; break }
+_bind _Scrollable_Listbox <<SelectNextLine>> { ::ms::listbox::Shift_ArrowDown [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<SelectPrevLine>> { ::ms::listbox::Shift_ArrowUp   [_winfo parent %W]; break }
 
 # If the widget's physical state is normal, start selecting from the active item row to the very first or last item.
-_bind _Scrollable_Listbox <<SelectLineBottom>> { ::ms::listbox::Extend_Home_End [_winfo parent %W] end; break }
-_bind _Scrollable_Listbox <<SelectLineTop>>    { ::ms::listbox::Extend_Home_End [_winfo parent %W] home; break }
+_bind _Scrollable_Listbox <<SelectLineEnd>>   { ::ms::listbox::Shift_End  [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<SelectLineStart>> { ::ms::listbox::Shift_Home [_winfo parent %W]; break }
 
-# Select/Unselect one item.
-_bind _Scrollable_Listbox <<ToggleSelection>> { ::ms::listbox::Select [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<SelectLineBottom>> { ::ms::listbox::Shift_End  [_winfo parent %W]; break }
+_bind _Scrollable_Listbox <<SelectLineTop>>    { ::ms::listbox::Shift_Home [_winfo parent %W]; break }
 
 # Disable the following bindings to prevent Tk to fire them up:
 _bind _Scrollable_Listbox <<Copy>>                 { break }
@@ -1612,6 +1611,10 @@ _bind _Scrollable_Listbox <MouseWheel> { ::ms::Scroll_Widget_Y [_winfo parent %W
 # and move that scrollbar by one unit left or right (depending on the mousewheel direction).
 # If none of the widget's parent meets the required condition, don't do anything.
 _bind _Scrollable_Listbox <Shift-MouseWheel> { ::ms::Scroll_Widget_X [_winfo parent %W] %D units; break }
+
+# If the widget's vertical scrollbar is active, select/deselect rows by scrolling (depending on their current
+# selection states) and at the same time holding down the left mouse button.
+_bind _Scrollable_Listbox <B1-MouseWheel> { ::ms::listbox::ButtonPress_MouseWheel [_winfo parent %W] %D %x %y; break }
 
 # If the widget's vertical scrollbar is active, move the listbox object by one page up or down
 # (depending on the mousewheel direction).
@@ -1673,10 +1676,6 @@ _bind _X_Scrollbar_Listbox <B1-Motion>       { ::ms::listbox::Scrollbar_Drag    
 _bind _X_Scrollbar_Listbox <ButtonPress-1>   { ::ms::listbox::Scrollbar_ButtonPress [_winfo parent %W] horizontal %x %y; break }
 _bind _X_Scrollbar_Listbox <ButtonRelease-1> { ::ms::listbox::Scrollbar_ButtonRelease; break }
 
-# Enter/Leave
-_bind _X_Scrollbar_Listbox <Enter> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
-_bind _X_Scrollbar_Listbox <Leave> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
-
 # Mousewheel and Touchpad
 
 # Move the listbox object by one unit left or right (depending on the mousewheel direction).
@@ -1704,10 +1703,6 @@ _bind _X_Scrollbar_Listbox <Control-TouchpadScroll> { ::ms::Touchpad_Widget_X [_
 _bind _Y_Scrollbar_Listbox <B1-Motion>       { ::ms::listbox::Scrollbar_Drag        [_winfo parent %W] vertical %x %y; break }
 _bind _Y_Scrollbar_Listbox <ButtonPress-1>   { ::ms::listbox::Scrollbar_ButtonPress [_winfo parent %W] vertical %x %y; break }
 _bind _Y_Scrollbar_Listbox <ButtonRelease-1> { ::ms::listbox::Scrollbar_ButtonRelease; break }
-
-# Enter/Leave
-_bind _Y_Scrollbar_Listbox <Enter> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
-_bind _Y_Scrollbar_Listbox <Leave> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
 
 # Mousewheel and Touchpad
 
@@ -1738,10 +1733,6 @@ _bind _X_Fake_Scrollbar_Listbox <Deactivate> { ::ms::listbox::Pathname_Cmd [_win
 
 # Contextual menu
 _bind _X_Fake_Scrollbar_Listbox <<ContextMenu>> { ::ms::Show_ContextMenu [_winfo parent %W] %X %Y shell; break }
-
-# Enter/Leave
-_bind _X_Fake_Scrollbar_Listbox <Enter> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
-_bind _X_Fake_Scrollbar_Listbox <Leave> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
 
 # Try to find the innermost widget's scrollable parent with an active vertical scrollbar
 # and move that scrollbar by one unit up or down (depending on the mousewheel direction).
@@ -1803,10 +1794,6 @@ _bind _Y_Fake_Scrollbar_Listbox <Deactivate> { ::ms::listbox::Pathname_Cmd [_win
 # Contextual menu
 _bind _Y_Fake_Scrollbar_Listbox <<ContextMenu>> { ::ms::Show_ContextMenu [_winfo parent %W] %X %Y shell; break }
 
-# Enter/Leave
-_bind _Y_Fake_Scrollbar_Listbox <Enter> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
-_bind _Y_Fake_Scrollbar_Listbox <Leave> { ::ms::listbox::Hover [_winfo parent %W] %X %Y; break }
-
 # Try to find the innermost widget's scrollable parent with an active vertical scrollbar
 # and move that scrollbar by one unit up or down (depending on the mousewheel direction).
 # If none of the widget's parent meets the required condition, don't do anything.
@@ -1859,11 +1846,9 @@ namespace eval ::ms::listbox {
     # Set the 'non-styleable' listbox option list.
     set ::ms::listbox(non_styleable,options) [list activestyle \
                                                    class \
-                                                   cmenu \
                                                    exportselection \
                                                    scrollable \
                                                    selectmode \
-                                                   setgrid \
                                                    state \
                                                    style \
                                                    takefocus \
@@ -1877,7 +1862,6 @@ namespace eval ::ms::listbox {
                                                borderwidth \
                                                columns \
                                                cursor \
-                                               disabledforeground \
                                                font \
                                                foreground \
                                                justify \
@@ -1893,11 +1877,9 @@ namespace eval ::ms::listbox {
     # Set the default 'non-styleable' listbox options values.
     set ::ms::default(listbox,activestyle)     underline
     set ::ms::default(listbox,class)           Listbox
-    set ::ms::default(listbox,cmenu)           {}
     set ::ms::default(listbox,exportselection) 0
     set ::ms::default(listbox,scrollable)      false
-    set ::ms::default(listbox,selectmode)      browse
-    set ::ms::default(listbox,setgrid)         0
+    set ::ms::default(listbox,selectmode)      single
     set ::ms::default(listbox,state)           normal
     set ::ms::default(listbox,style)           Listbox
     set ::ms::default(listbox,takefocus)       1
@@ -1960,11 +1942,9 @@ proc ::ms::listbox::Command { window { args "" } } {
             # Set the default widget's (not styleable) options.
             set ::ms::default($w,activestyle)     $::ms::default(listbox,activestyle)
             set ::ms::default($w,class)           $::ms::default(listbox,class)
-            set ::ms::default($w,cmenu)           $::ms::default(listbox,cmenu)
             set ::ms::default($w,exportselection) $::ms::default(listbox,exportselection)
             set ::ms::default($w,scrollable)      $::ms::default(canvas,scrollable)
             set ::ms::default($w,selectmode)      $::ms::default(listbox,selectmode)
-            set ::ms::default($w,setgrid)         $::ms::default(listbox,setgrid)
             set ::ms::default($w,state)           $::ms::default(listbox,state)
             set ::ms::default($w,style)           $::ms::default(listbox,style)
             set ::ms::default($w,takefocus)       $::ms::default(listbox,takefocus)
@@ -1975,11 +1955,9 @@ proc ::ms::listbox::Command { window { args "" } } {
             # Set the current widget's (not styleable) options.
             set ::ms::current($w,activestyle)     $::ms::default(listbox,activestyle)
             set ::ms::current($w,class)           $::ms::default(listbox,class)
-            set ::ms::current($w,cmenu)           $::ms::default(listbox,cmenu)
             set ::ms::current($w,exportselection) $::ms::default(listbox,exportselection)
             set ::ms::current($w,scrollable)      $::ms::default(canvas,scrollable)
             set ::ms::current($w,selectmode)      $::ms::default(listbox,selectmode)
-            set ::ms::current($w,setgrid)         $::ms::default(listbox,setgrid)
             set ::ms::current($w,state)           $::ms::default(listbox,state)
             set ::ms::current($w,style)           $::ms::default(listbox,style)
             set ::ms::current($w,takefocus)       $::ms::default(listbox,takefocus)
@@ -1988,11 +1966,10 @@ proc ::ms::listbox::Command { window { args "" } } {
             set ::ms::current($w,yscrollcommand)  $::ms::default(listbox,yscrollcommand)
 
             # Set some widget's variables needed for internal mechanisms.
-            set ::ms::data($w,classtype)         listbox
-            set ::ms::data($w,preselected_index) ""
-            set ::ms::data($w,statespec)         $::ms::data(statespec,normal)
-            set ::ms::data($w,scrollx)           off
-            set ::ms::data($w,scrolly)           off
+            set ::ms::data($w,classtype) listbox
+            set ::ms::data($w,statespec) $::ms::data(statespec,normal)
+            set ::ms::data($w,scrollx)   off
+            set ::ms::data($w,scrolly)   off
 
             # Set each styleable option to be managed by Tk.
             #
@@ -2018,7 +1995,6 @@ proc ::ms::listbox::Command { window { args "" } } {
             set ::ms::managed_by($w,borderwidth)         Tk
             set ::ms::managed_by($w,columns)             Tk
             set ::ms::managed_by($w,cursor)              Tk
-            set ::ms::managed_by($w,disabledforeground)  Tk
             set ::ms::managed_by($w,font)                Tk
             set ::ms::managed_by($w,foreground)          Tk
             set ::ms::managed_by($w,justify)             Tk
@@ -2076,12 +2052,6 @@ proc ::ms::listbox::Command { window { args "" } } {
                         set ::ms::managed_by($w,borderwidth) developer
                     }
                     -class { set ::ms::current($w,class) $value }
-                    -cmenu {
-                        set value [string trim $value]
-                        if { ($value eq "") || ($value in $::ms::addr(menu)) } {
-                            set ::ms::current($w,cmenu) $value
-                        }
-                    }
                     -columns {
                         switch -- [string is integer -strict $value] {
                             1   {
@@ -2096,15 +2066,6 @@ proc ::ms::listbox::Command { window { args "" } } {
                             set ::ms::current($w,cursor)    $value
                             set ::ms::managed_by($w,cursor) developer
                         }
-                    }
-                    -disabledforeground {
-                        set value [::ms::Check_Color $value invalid]
-                        switch -- $value {
-                            invalid { continue }
-                        }
-
-                        set ::ms::current($w,disabledforeground)    $value
-                        set ::ms::managed_by($w,disabledforeground) developer
                     }
                     -exportselection {
                         switch -nocase -- $value {
@@ -2230,24 +2191,8 @@ proc ::ms::listbox::Command { window { args "" } } {
                     -selectmode {
                         set value [string tolower $value]
                         switch -- $value {
-                            browse   -
-                            extended -
                             multiple -
                             single   { set ::ms::current($w,selectmode) $value }
-                        }
-                    }
-                    -setgrid {
-                        switch -nocase -- $value {
-                            0        -
-                            no       -
-                            off      -
-                            false    -
-                            disabled { set ::ms::current($w,setgrid) 0 }
-                            1        -
-                            yes      -
-                            on       -
-                            true     -
-                            enabled  { set ::ms::current($w,setgrid) 1 }
                         }
                     }
                     -shellbackground {
@@ -2336,35 +2281,76 @@ proc ::ms::listbox::Command { window { args "" } } {
             ##                           ##
             ###############################
 
-            # Note: 'background', 'borderwidth', 'columns', 'cursor', 'disabledforeground', 'font', 'foreground',
-            #       'justify', 'preselectbackground', 'preselectforeground', 'relief', 'rows', 'selectbackground'
-            #       and 'selectforeground' are not allowed to change if the statespec changes.
+            # Note: 'borderwidth', 'columns', 'cursor', 'font', 'justify', 'relief' and 'rows'
+            #       are not allowed to change if the statespec changes.
+
+            # background
+            switch -- $::ms::managed_by($w,background) {
+                developer { set ::ms::data($w,background) $::ms::current($w,background) }
+                Tk        { set ::ms::data($w,background) [_ttk_style lookup $::ms::current($w,style) -background $::ms::data($w,statespec) $::ms::default($w,background)] }
+            }
 
             # bordercolor
             switch -- $::ms::managed_by($w,bordercolor) {
-                developer { set bordercolor $::ms::current($w,bordercolor) }
-                Tk        { set bordercolor [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+                developer { set ::ms::data($w,bordercolor) $::ms::current($w,bordercolor) }
+                Tk        { set ::ms::data($w,bordercolor) [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+            }
+
+            # foreground
+            switch -- $::ms::managed_by($w,foreground) {
+                developer { set ::ms::data($w,foreground) $::ms::current($w,foreground) }
+                Tk        { set ::ms::data($w,foreground) [_ttk_style lookup $::ms::current($w,style) -foreground $::ms::data($w,statespec) $::ms::default($w,foreground)] }
+            }
+
+            # preselectbackground
+            switch -- $::ms::managed_by($w,preselectbackground) {
+                developer { set ::ms::data($w,preselectbackground) $::ms::current($w,preselectbackground) }
+                Tk        { set ::ms::data($w,preselectbackground) [_ttk_style lookup $::ms::current($w,style) -preselectbackground $::ms::data($w,statespec) $::ms::default($w,preselectbackground)] }
+            }
+
+            # preselectforeground
+            switch -- $::ms::managed_by($w,preselectforeground) {
+                developer { set ::ms::data($w,preselectforeground) $::ms::current($w,preselectforeground) }
+                Tk        { set ::ms::data($w,preselectforeground) [_ttk_style lookup $::ms::current($w,style) -preselectforeground $::ms::data($w,statespec) $::ms::default($w,preselectforeground)] }
+            }
+
+            # selectbackground
+            switch -- $::ms::managed_by($w,selectbackground) {
+                developer { set ::ms::data($w,selectbackground) $::ms::current($w,selectbackground) }
+                Tk        { set ::ms::data($w,selectbackground) [_ttk_style lookup $::ms::current($w,style) -selectbackground $::ms::data($w,statespec) $::ms::default($w,selectbackground)] }
+            }
+
+            # selectborderwidth
+            switch -- $::ms::managed_by($w,selectborderwidth) {
+                developer { set ::ms::data($w,selectborderwidth) $::ms::current($w,selectborderwidth) }
+                Tk        { set ::ms::data($w,selectborderwidth) [_ttk_style lookup $::ms::current($w,style) -selectborderwidth $::ms::data($w,statespec) $::ms::default($w,selectborderwidth)] }
+            }
+
+            # selectforeground
+            switch -- $::ms::managed_by($w,selectforeground) {
+                developer { set ::ms::data($w,selectforeground) $::ms::current($w,selectforeground) }
+                Tk        { set ::ms::data($w,selectforeground) [_ttk_style lookup $::ms::current($w,style) -selectforeground $::ms::data($w,statespec) $::ms::default($w,selectforeground)] }
             }
 
             # Set the listbox options.
-            set listbox_options [list         -activestyle $::ms::current($w,activestyle) \
-                                               -background $::ms::current($w,background) \
-                                                   -cursor $cursor \
-                                          -exportselection $::ms::current($w,exportselection) \
-                                       -disabledforeground $::ms::current($w,disabledforeground) \
-                                                     -font $::ms::current($w,font) \
-                                               -foreground $::ms::current($w,foreground) \
-                                                   -height $::ms::current($w,rows) \
-                                                  -justify $::ms::current($w,justify) \
-                                             -listvariable ::ms::current($w,values) \
-                                         -selectbackground $::ms::current($w,selectbackground) \
-                                        -selectborderwidth $::ms::current($w,selectborderwidth) \
-                                         -selectforeground $::ms::current($w,selectforeground) \
-                                               -selectmode $::ms::current($w,selectmode) \
-                                                  -setgrid $::ms::current($w,setgrid) \
-                                                    -state $::ms::current($w,state) \
-                                                -takefocus $takefocus \
-                                                    -width $::ms::current($w,columns)];
+            set listbox_options [list        -activestyle $::ms::current($w,activestyle) \
+                                              -background $::ms::data($w,background) \
+                                                  -cursor $cursor \
+                                         -exportselection $::ms::current($w,exportselection) \
+                                      -disabledforeground $::ms::data($w,foreground) \
+                                                    -font $::ms::current($w,font) \
+                                              -foreground $::ms::data($w,foreground) \
+                                                  -height $::ms::current($w,rows) \
+                                                 -justify $::ms::current($w,justify) \
+                                            -listvariable ::ms::current($w,values) \
+                                        -selectbackground $::ms::data($w,selectbackground) \
+                                       -selectborderwidth $::ms::data($w,selectborderwidth) \
+                                        -selectforeground $::ms::data($w,selectforeground) \
+                                              -selectmode $::ms::current($w,selectmode) \
+                                                 -setgrid 0 \
+                                                   -state $::ms::current($w,state) \
+                                               -takefocus $takefocus \
+                                                   -width $::ms::current($w,columns)];
 
             # Note: The '-bordercolor' option is not understanded by Tk listboxes, but is made available trough
             #       a carefull use of the '-borderwidth', '-highlightbackground', '-highlightcolor',
@@ -2376,15 +2362,15 @@ proc ::ms::listbox::Command { window { args "" } } {
                 flat  -
                 solid {
                     lappend listbox_options         -borderwidth 0 \
-                                            -highlightbackground $bordercolor \
-                                                 -highlightcolor $bordercolor \
+                                            -highlightbackground $::ms::data($w,bordercolor) \
+                                                 -highlightcolor $::ms::data($w,bordercolor) \
                                              -highlightthickness $::ms::current($w,borderwidth) \
                                                          -relief flat;
                 }
                 default {
                     lappend listbox_options         -borderwidth $::ms::current($w,borderwidth) \
-                                            -highlightbackground $::ms::current($w,background) \
-                                                 -highlightcolor $::ms::current($w,background) \
+                                            -highlightbackground $::ms::data($w,background) \
+                                                 -highlightcolor $::ms::data($w,background) \
                                              -highlightthickness 0 \
                                                          -relief $::ms::current($w,relief);
                 }
@@ -2415,21 +2401,6 @@ proc ::ms::listbox::Command { window { args "" } } {
                     # Create the widget.
                     _listbox $w {*}$listbox_options
 
-                    # Check if the widget has values.
-                    switch -- $::ms::current($w,values) {
-                        ""      {}
-                        default {
-                            # Select the first index of the listbox.
-                            $w selection set 0
-
-                            # Set the selection anchor to the first index.
-                            $w selection anchor 0
-
-                            # Activate the selected index.
-                            $w activate 0
-                        }
-                    }
-
                     # Set the widget's toplevel.
                     set ::ms::addr($w,toplevel) [_winfo toplevel $w]
 
@@ -2444,8 +2415,8 @@ proc ::ms::listbox::Command { window { args "" } } {
 
                     # Set the new bindtags for the listbox object.
                     switch -- $::ms::current($w,class) {
-                        Listbox { _bindtags $w [list $w _Simple_Listbox Listbox $::ms::addr($w,toplevel) all] }
-                        default { _bindtags $w [list $w $::ms::current($w,class) _Simple_Listbox Listbox $::ms::addr($w,toplevel) all] }
+                        Listbox { _bindtags $w [list $w _Simple_Listbox $::ms::addr($w,toplevel) all] }
+                        default { _bindtags $w [list $w $::ms::current($w,class) _Simple_Listbox $::ms::addr($w,toplevel) all] }
                     }
 
                     #####################
@@ -2557,21 +2528,6 @@ proc ::ms::listbox::Command { window { args "" } } {
                                        -pady 0 \
                                         -row 0 \
                                      -sticky nesw;
-
-                    # Check if the widget has values.
-                    switch -- $::ms::current($w,values) {
-                        ""      {}
-                        default {
-                            # Select the first index of the listbox.
-                            $w.listbox selection set 0
-
-                            # Set the selection anchor to the first index.
-                            $w.listbox selection anchor 0
-
-                            # Activate the selected index.
-                            $w.listbox activate 0
-                        }
-                    }
 
                     #######################
                     ##                   ##
@@ -2695,6 +2651,49 @@ proc ::ms::listbox::Command { window { args "" } } {
                 }
             }
 
+            ############################################
+            ##                                        ##
+            ##     COLOR THE INDEXES IF NECESSARY     ##
+            ##                                        ##
+            ############################################
+
+            # Check if the widget has values.
+            switch -- [llength $::ms::current($w,values)] {
+                0   {
+                    set ::ms::data($w,preselected_index) ""
+                    set ::ms::data($w,selected_indexes)  [list ]
+                }
+                default {
+                    # Check if the widget is scrollable or not.
+                    switch -- $::ms::current($w,scrollable) {
+                        false { set address $w }
+                        true  { set address $w.listbox }
+                    }
+
+                    # Select the first index by coloring it with the 'selected' colors.
+                    $address itemconfigure 0 -background $::ms::data($w,selectbackground) \
+                                             -foreground $::ms::data($w,selectforeground);
+
+                    # Update the selected indexes list.
+                    set ::ms::data($w,selected_indexes) [list 0]
+
+                    # Set the 'preselected' index.
+                    set ::ms::data($w,preselected_index) 0
+
+                    # Set the 'anchor' index.
+                    $address selection anchor 0
+
+                    # Set the active style.
+                    $address configure -activestyle $::ms::current($w,activestyle)
+
+                    # Activate the 'preselected' index.
+                    $address activate 0
+
+                    # Adjust the listbox viewport so that the 'preselected' index will be viewable.
+                    $address see 0
+                }
+            }
+
             #####################
             ##                 ##
             ##     CLOSING     ##
@@ -2771,27 +2770,27 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
 
     # Synopsis:
     #
-    # *window* **activate** *index*
     # *window* **bbox** *index*
     # *window* **cget** *option*
     # *window* **configure** ?*option*? ?*value*? ?*option* *value*? ... ?*option* *value*?
     # *window* **curselection**
-    # *window* **delete** *first* ?*last*?
-    # *window* **get** *first* ?*last*?
+    # *window* **delete** *index*
+    # *window* **delete** *first* *last*
+    # *window* **get** *first* *last*
+    # *window* **get** *index*
     # *window* **identify** ?**element**? *x* *y*
     # *window* **index** *index*
     # *window* **insert** *index* *element* ?*element*? ... ?*element*?
     # *window* **instate** *statespec* ?*script*?
-    # *window* **itemcget** *index* *option*
-    # *window* **itemconfigure** *index* ?*option*? ?*value*? ?*option value*? ... ?*option value*?
     # *window* **nearest** *y*
     # *window* **scan** **mark** *x* *y*
     # *window* **scan** **dragto** *x* *y*
     # *window* **see** *index*
-    # *window* **selection** **anchor** *index*
-    # *window* **selection** **clear** *first* ?*last*?
+    # *window* **selection** **clear** *first* *last*
+    # *window* **selection** **clear** *indexList*
     # *window* **selection** **includes** *index*
-    # *window* **selection** **set** *first* ?*last*?
+    # *window* **selection** **set** *first* *last*
+    # *window* **selection** **set** *indexList*
     # *window* **size**
     # *window* **state** ?*statespec*?
     # *window* **style**
@@ -2812,52 +2811,50 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
 
     # Check the command provided.
     switch -- $cmd {
-        activate {
+        bbox {
             # Synopsis:
             #
-            # *window* **activate** *index*
+            # *window* **bbox**  *index*
             switch -- [llength $args] {
                 1   {
+                    set index $args
+
                     # Check if there are items associated to the listbox.
-                    switch -- $::ms::current($w,values) {
-                        ""   { return "" }
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
+
+                    # Check if 'index' is the special word 'end'.
+                    switch -nocase -- $index {
+                        end     { set index [expr { $size-1 }] }
+                        default {
+                            # Check that 'index' is a positive integer value.
+                            switch -- [string is integer -strict $index] {
+                                0   {
+                                    try {
+                                        {*}$address index $index
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$index'." $caller_info
+                                    } on ok { result } {
+                                        set index $result
+                                    }
+                                }
+                                1   {
+                                    if { $index < 0 } {
+                                        set index 0
+                                    } elseif { $index >= $size } {
+                                        set index [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     # Execute the command.
-                    try {
-                        {*}$address activate $args
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok { result } {
-                        # Register the new preselected index.
-                        set ::ms::data($w,preselected_index) $args
-
-                        return $result
-                    }
-                }
-                default { ::ms::Error "Invalid number of arguments." $caller_info }
-            }
-        }
-        bbox    -
-        index   -
-        nearest -
-        see     {
-            # Synopsis:
-            #
-            # *window* **bbox**    *index*
-            # *window* **index**   *index*
-            # *window* **nearest** *y*
-            # *window* **see**     *index*
-            switch -- [llength $args] {
-                1   {
-                    # Execute the command.
-                    try {
-                        {*}$address $cmd $args
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok { result } {
-                        return $result
-                    }
+                    return [{*}$address bbox $index]
                 }
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
@@ -2931,10 +2928,6 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                             # Remove any duplicated options (retain only the last ones).
                             set args [lsort -increasing -stride 2 -index 0 -unique $args]
 
-                            # Set a variable indicating if a new set of values or a new style have been provided.
-                            set new_values false
-                            set new_style  false
-
                             ##################################################
                             ##                                              ##
                             ##     CHECK THE CONFIGURE OPTIONS PROVIDED     ##
@@ -2980,12 +2973,6 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                         set ::ms::managed_by($w,borderwidth) developer
                                     }
                                     -class {}
-                                    -cmenu {
-                                        set value [string trim $value]
-                                        if { ($value eq "") || ($value in $::ms::addr(menu)) } {
-                                            set ::ms::current($w,cmenu) $value
-                                        }
-                                    }
                                     -columns {
                                         switch -- [string is integer -strict $value] {
                                             1   {
@@ -3000,15 +2987,6 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                             set ::ms::current($w,cursor)    $value
                                             set ::ms::managed_by($w,cursor) developer
                                         }
-                                    }
-                                    -disabledforeground {
-                                        set value [::ms::Check_Color $value invalid]
-                                        switch -- $value {
-                                            invalid { continue }
-                                        }
-
-                                        set ::ms::current($w,disabledforeground)    $value
-                                        set ::ms::managed_by($w,disabledforeground) developer
                                     }
                                     -exportselection {
                                         switch -nocase -- $value {
@@ -3121,24 +3099,8 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                     -selectmode {
                                         set value [string tolower $value]
                                         switch -- $value {
-                                            browse   -
-                                            extended -
                                             multiple -
                                             single   { set ::ms::current($w,selectmode) $value }
-                                        }
-                                    }
-                                    -setgrid {
-                                        switch -nocase -- $value {
-                                            0        -
-                                            no       -
-                                            off      -
-                                            false    -
-                                            disabled { set ::ms::current($w,setgrid) 0 }
-                                            1        -
-                                            yes      -
-                                            on       -
-                                            true     -
-                                            enabled  { set ::ms::current($w,setgrid) 1 }
                                         }
                                     }
                                     -shellbackground {
@@ -3199,9 +3161,6 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
 
                                             # Update the current style associated with the widget with 'value'.
                                             set ::ms::current($w,style) $value
-
-                                            # Update the new_style value
-                                            set new_style true
                                         }
                                     }
                                     -takefocus {
@@ -3218,11 +3177,7 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                             enabled  { set ::ms::current($w,takefocus) 1 }
                                         }
                                     }
-                                    -values {
-                                        set ::ms::current($w,values) $value
-
-                                        set new_values true
-                                    }
+                                    -values { set ::ms::current($w,values) $value }
                                     -xscrollcommand {
                                         switch -- $::ms::current($w,scrollable) {
                                             true { continue }
@@ -3272,116 +3227,78 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                 }
                             }
 
-                            # Check if the widget is scrollable or not.
-                            switch -- $::ms::current($w,scrollable) {
-                                false { set address [list interp invokehidden {} $w] }
-                                true  { set address [list $w.listbox] }
-                            }
-
-                            # Check if a new set of values was provided.
-                            switch -- $new_values {
-                                true {
-                                    # Clear the selection, if any.
-                                    {*}$address selection clear 0 end
-
-                                    # Check if there are any items associated to the listbox.
-                                    switch -- $::ms::current($w,values) {
-                                        ""      {}
-                                        default {
-                                            # Select the first index of the listbox.
-                                            {*}$address selection set 0
-
-                                            # Set the selection anchor to the first index.
-                                            {*}$address selection anchor 0
-
-                                            # Activate the selected index.
-                                            {*}$address activate 0
-
-                                            # Adjust the listbox viewport.
-                                            {*}$address see 0
-                                        }
-                                    }
-
-                                    # Remove any preselected index previously present.
-                                    set ::ms::data($w,preselected_index) ""
-                                }
-                            }
-
-                            # Check if a new style has been provided.
-                            switch -- $new_style {
-                                true {
-                                    # Recolor any index with the new default colors (background and foreground).
-                                    set index 0
-                                    while { $index < [{*}$address size] } {
-                                        {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                                                         -foreground $::ms::current($w,foreground);
-
-                                        incr index
-                                    }
-
-                                    # Recolor any previously selected indexes with the new selected colors (selectedbackground and selectedforeground).
-                                    set selected_indexes [{*}$address curselection]
-                                    foreach index $selected_indexes {
-                                        {*}$address selection set $index
-                                    }
-
-                                    # Check if there is a preselected index.
-                                    switch -- $::ms::data($w,preselected_index) {
-                                        ""      {}
-                                        default {
-                                            # Check if the preselected index is also a selected index.
-                                            if { $::ms::data($w,preselected_index) in $selected_indexes } {
-                                                # Underline it.
-
-                                                # Be sure that the active style is the one chosen by the developer.
-                                                {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-                                                # Activate the preselected index.
-                                                {*}$address activate $::ms::data($w,preselected_index)
-                                            } else {
-                                                # Recolor it with the new preselected colors (preselectedbackground and preselectedforeground).
-                                                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                                                            -foreground $::ms::current($w,preselectforeground);
-
-                                                # Remove the active style.
-                                                {*}$address configure -activestyle none
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
                             ##################################
                             ##                              ##
                             ##     CONFIGURE THE WIDGET     ##
                             ##                              ##
                             ##################################
 
-                            # Note: 'background', 'borderwidth', 'columns', 'cursor', 'disabledforeground', 'font', 'foreground',
-                            #       'justify', 'preselectbackground', 'preselectforeground', 'relief', 'rows', 'selectbackground'
-                            #       and 'selectforeground' are not allowed to change if the statespec changes.
+                            # Note: 'borderwidth', 'columns', 'cursor', 'font', 'justify', 'relief' and 'rows'
+                            #        are not allowed to change if the statespec changes.
+
+                            # background
+                            switch -- $::ms::managed_by($w,background) {
+                                developer { set ::ms::data($w,background) $::ms::current($w,background) }
+                                Tk        { set ::ms::data($w,background) [_ttk_style lookup $::ms::current($w,style) -background $::ms::data($w,statespec) $::ms::default($w,background)] }
+                            }
 
                             # bordercolor
                             switch -- $::ms::managed_by($w,bordercolor) {
-                                developer { set bordercolor $::ms::current($w,bordercolor) }
-                                Tk        { set bordercolor [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+                                developer { set ::ms::data($w,bordercolor) $::ms::current($w,bordercolor) }
+                                Tk        { set ::ms::data($w,bordercolor) [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+                            }
+
+                            # foreground
+                            switch -- $::ms::managed_by($w,foreground) {
+                                developer { set ::ms::data($w,foreground) $::ms::current($w,foreground) }
+                                Tk        { set ::ms::data($w,foreground) [_ttk_style lookup $::ms::current($w,style) -foreground $::ms::data($w,statespec) $::ms::default($w,foreground)] }
+                            }
+
+                            # preselectbackground
+                            switch -- $::ms::managed_by($w,preselectbackground) {
+                                developer { set ::ms::data($w,preselectbackground) $::ms::current($w,preselectbackground) }
+                                Tk        { set ::ms::data($w,preselectbackground) [_ttk_style lookup $::ms::current($w,style) -preselectbackground $::ms::data($w,statespec) $::ms::default($w,preselectbackground)] }
+                            }
+
+                            # preselectforeground
+                            switch -- $::ms::managed_by($w,preselectforeground) {
+                                developer { set ::ms::data($w,preselectforeground) $::ms::current($w,preselectforeground) }
+                                Tk        { set ::ms::data($w,preselectforeground) [_ttk_style lookup $::ms::current($w,style) -preselectforeground $::ms::data($w,statespec) $::ms::default($w,preselectforeground)] }
+                            }
+
+                            # selectbackground
+                            switch -- $::ms::managed_by($w,selectbackground) {
+                                developer { set ::ms::data($w,selectbackground) $::ms::current($w,selectbackground) }
+                                Tk        { set ::ms::data($w,selectbackground) [_ttk_style lookup $::ms::current($w,style) -selectbackground $::ms::data($w,statespec) $::ms::default($w,selectbackground)] }
+                            }
+
+                            # selectborderwidth
+                            switch -- $::ms::managed_by($w,selectborderwidth) {
+                                developer { set ::ms::data($w,selectborderwidth) $::ms::current($w,selectborderwidth) }
+                                Tk        { set ::ms::data($w,selectborderwidth) [_ttk_style lookup $::ms::current($w,style) -selectborderwidth $::ms::data($w,statespec) $::ms::default($w,selectborderwidth)] }
+                            }
+
+                            # selectforeground
+                            switch -- $::ms::managed_by($w,selectforeground) {
+                                developer { set ::ms::data($w,selectforeground) $::ms::current($w,selectforeground) }
+                                Tk        { set ::ms::data($w,selectforeground) [_ttk_style lookup $::ms::current($w,style) -selectforeground $::ms::data($w,statespec) $::ms::default($w,selectforeground)] }
                             }
 
                             # Set the listbox options.
                             set listbox_options [list        -activestyle $::ms::current($w,activestyle) \
-                                                              -background $::ms::current($w,background) \
+                                                              -background $::ms::data($w,background) \
                                                                   -cursor $cursor \
                                                          -exportselection $::ms::current($w,exportselection) \
-                                                      -disabledforeground $::ms::current($w,disabledforeground) \
+                                                      -disabledforeground $::ms::data($w,foreground) \
                                                                     -font $::ms::current($w,font) \
-                                                              -foreground $::ms::current($w,foreground) \
+                                                              -foreground $::ms::data($w,foreground) \
                                                                   -height $::ms::temp($w,rows) \
                                                                  -justify $::ms::current($w,justify) \
-                                                        -selectbackground $::ms::current($w,selectbackground) \
-                                                       -selectborderwidth $::ms::current($w,selectborderwidth) \
-                                                        -selectforeground $::ms::current($w,selectforeground) \
+                                                            -listvariable ::ms::current($w,values) \
+                                                        -selectbackground $::ms::data($w,selectbackground) \
+                                                       -selectborderwidth $::ms::data($w,selectborderwidth) \
+                                                        -selectforeground $::ms::data($w,selectforeground) \
                                                               -selectmode $::ms::current($w,selectmode) \
-                                                                 -setgrid $::ms::current($w,setgrid) \
                                                                    -state $::ms::current($w,state) \
                                                                -takefocus $takefocus \
                                                                    -width $::ms::temp($w,columns)];
@@ -3396,15 +3313,15 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                 flat  -
                                 solid {
                                     lappend listbox_options         -borderwidth 0 \
-                                                            -highlightbackground $bordercolor \
-                                                                 -highlightcolor $bordercolor \
+                                                            -highlightbackground $::ms::data($w,bordercolor) \
+                                                                 -highlightcolor $::ms::data($w,bordercolor) \
                                                              -highlightthickness $::ms::current($w,borderwidth) \
                                                                          -relief flat;
                                 }
                                 default {
                                     lappend listbox_options         -borderwidth $::ms::current($w,borderwidth) \
-                                                            -highlightbackground $::ms::current($w,background) \
-                                                                 -highlightcolor $::ms::current($w,background) \
+                                                            -highlightbackground $::ms::data($w,background) \
+                                                                 -highlightcolor $::ms::data($w,background) \
                                                              -highlightthickness 0 \
                                                                          -relief $::ms::current($w,relief);
                                 }
@@ -3517,6 +3434,63 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                 }
                             }
 
+                            ##############################################
+                            ##                                          ##
+                            ##     RECOLOR THE INDEXES IF NECESSARY     ##
+                            ##                                          ##
+                            ##############################################
+
+                            # Check if the listbox have any items.
+                            switch -- [llength $::ms::current($w,values)] {
+                                0   {
+                                    set ::ms::data($w,selected_indexes)  [list ]
+                                    set ::ms::data($w,preselected_index) ""
+                                }
+                                default {
+                                    # Check if the widget is scrollable or not.
+                                    switch -- $::ms::current($w,scrollable) {
+                                        false { set address [list interp invokehidden {} $w] }
+                                        true  { set address [list $w.listbox] }
+                                    }
+
+                                    # Check if there are no selected indexes (in case new listbox values were provided).
+                                    switch -- [llength $::ms::data($w,selected_indexes)] {
+                                        0   {
+                                            # Deselect any listbox index by coloring them with the 'not selected' colors.
+                                            set index 0
+                                            while { $index < [interp invokehidden {} $w size] } {
+                                                {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                                 -foreground $::ms::data($w,foreground);
+
+                                                incr index
+                                            }
+
+                                            # Select the 'first' index by coloring it with the 'selected' colors.
+                                            {*}$address itemconfigure 0 -background $::ms::data($w,selectbackground) \
+                                                                        -foreground $::ms::data($w,selectforeground);
+
+                                            # Update the selected indexes list.
+                                            set ::ms::data($w,selected_indexes) [list 0]
+
+                                            # Set the 'preselected' index.
+                                            set ::ms::data($w,preselected,index) 0
+
+                                            # Set the new 'anchor' index.
+                                            {*}$address selection anchor 0
+
+                                            ## Set the active style.
+                                            #{*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                                            # Activate the 'preselected' index.
+                                            {*}$address activate 0
+
+                                            # Adjust the listbox viewport so that the 'preselected' index will be viewable.
+                                            {*}$address see 0
+                                        }
+                                    }
+                                }
+                            }
+
                             return ""
                         }
                         default { ::ms::Error "Invalid number of arguments." $caller_info }
@@ -3524,16 +3498,14 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                 }
             }
         }
-        curselection -
-        size         {
+        curselection {
             # Synopsis:
             #
             # *window* **curselection**
-            # *window* **size**
             switch -- [llength $args] {
                 0   {
                     # Execute the command.
-                    return [{*}$address $cmd]
+                    return $::ms::data($w,selected_indexes)
                 }
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
@@ -3541,19 +3513,317 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
         delete {
             # Synopsis:
             #
-            # *window* **delete** *first*
+            # *window* **delete** *index*
             # *window* **delete** *first* *last*
             switch -- [llength $args] {
-                1   -
-                2   {
-                    # Execute the command.
-                    try {
-                        {*}$address delete {*}$args
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok {} {
-                        return ""
+                1   {
+                    set index $args
+
+                    # Check the widget's physical state.
+                    switch -- $::ms::current($w,state) {
+                        disabled { return "" }
                     }
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
+
+                    # Check if 'index' is the special word 'end'.
+                    switch -nocase -- $index {
+                        end     { set index [expr { $size-1 }] }
+                        default {
+                            # Check that 'index' is a positive integer value.
+                            switch -- [string is integer -strict $index] {
+                                0   {
+                                    try {
+                                        {*}$address index $index
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$index'." $caller_info
+                                    } on ok { result } {
+                                        set index $result
+                                    }
+                                }
+                                1   {
+                                    if { $index < 0 } {
+                                        set index 0
+                                    } elseif { $index >= $size } {
+                                        set index [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    # Remove the 'index' index element from the listbox variable.
+                    set ::ms::current($w,values) [lremove $::ms::current($w,values) $index]
+
+                    # Update the listbox with the new values.
+                    {*}$address configure -listvariable ::ms::current($w,values)
+
+                    # Set the shifting amount.
+                    set amount -1
+
+                    # Check the 'selectmode'.
+                    switch -- $::ms::current($w,selectmode) {
+                        single {
+                            # Get the currently selected index.
+                            set currently_selected_index [lindex $::ms::data($w,selected_indexes) 0]
+
+                            # Check it against the index that needs to be removed.
+                            if { $currently_selected_index == $index } {
+                                # Select the first index.
+                                # Note: Remember one index must always be selected.
+                                set ::ms::data($w,selected_indexes) [list 0]
+                            } elseif { $currently_selected_index > $index } {
+                                # Shift the currently selected index by 'amount'.
+                                set ::ms::data($w,selected_indexes) [list [expr { $currently_selected_index+$amount }]]
+                            }
+                        }
+                        multiple {
+                            # Initialize the new selected indexes list.
+                            set new_selected_indexes [list ]
+
+                            # Check each currently selected index against the index that needs to be removed.
+                            foreach currently_selected_index $::ms::data($w,selected_indexes) {
+                                if { $currently_selected_index < $index } {
+                                    # Keep the currently selected index.
+                                    lappend new_selected_indexes $currently_selected_index
+                                } elseif { $currently_selected_index > $index } {
+                                    # Shift the currently selected index by 'amount'.
+                                    lappend new_selected_indexes [expr { $currently_selected_index+$amount }]
+                                }
+                            }
+
+                            # Check if the new selected indexes list is empty.
+                            # Note: Remember one index must always be selected.
+                            switch -- [llength $new_selected_indexes] {
+                                0   {
+                                    # Select the first index.
+                                    # Note: Remember one index must always be selected.
+                                    set new_selected_indexes [list 0]
+                                }
+                            }
+
+                            # Update the selected indexes list.
+                            set ::ms::data($w,selected_indexes) $new_selected_indexes
+                        }
+                    }
+
+                    # Update the preselected index.
+                    if { $::ms::data($w,preselected_index) == $index } {
+                        # Move the preselected index to the new last selected index.
+                        set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+                    } elseif { $::ms::data($w,preselected_index) > $index } {
+                        # Shift the preselected index by 'amount'.
+                        set ::ms::data($w,preselected_index) [expr { $::ms::data($w,preselected_index)+$amount }]
+                    }
+
+                    # Recolor each listbox index with the appropriate colors.
+                    set index 0
+                    while { $index < $size } {
+                        if { $index in $::ms::data($w,selected_indexes) } {
+                            {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                             -foreground $::ms::data($w,selectforeground);
+                        } elseif { $index == $::ms::data($w,preselected_index) } {
+                            {*}$address itemconfigure $index -background $::ms::data($w,preselectbackground) \
+                                                             -foreground $::ms::data($w,preselectforeground);
+                        } else {
+                            {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                             -foreground $::ms::data($w,foreground);
+                        }
+
+                        incr index
+                    }
+
+                    # Set the new 'anchor' index.
+                    {*}$address selection anchor $last_selected
+
+                    # Set the active style.
+                    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                    # Activate the 'last_selected'.
+                    {*}$address activate $last_selected
+
+                    # Adjust the listbox viewport so that the 'last_selected' index will be viewable.
+                    {*}$address see $last_selected
+
+                    return ""
+                }
+                2   {
+                    set first [lindex $args 0]
+                    set last  [lindex $args 1]
+
+                    # Check the widget's physical state.
+                    switch -- $::ms::current($w,state) {
+                        disabled { return "" }
+                    }
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
+
+                    # Check if 'first' is the special word 'end'.
+                    switch -nocase -- $first {
+                        end     { set first [expr { $size-1 }] }
+                        default {
+                            # Check that 'first' is a positive integer value.
+                            switch -- [string is integer -strict $first] {
+                                0   {
+                                    try {
+                                        {*}$address index $first
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$first'." $caller_info
+                                    } on ok { result } {
+                                        set index $result
+                                    }
+                                }
+                                1   {
+                                    if { $first < 0 } {
+                                        set first 0
+                                    } elseif { $first >= $size } {
+                                        set first [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    # Check if 'last' is the special word 'end'.
+                    switch -nocase -- $last {
+                        end     { set last [expr { $size-1 }] }
+                        default {
+                            # Check that 'last' is a positive integer value.
+                            switch -- [string is integer -strict $last] {
+                                0   {
+                                    try {
+                                        {*}$address index $last
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$last'." $caller_info
+                                    } on ok { result } {
+                                        set index $result
+                                    }
+                                }
+                                1   {
+                                    if { $last < 0 } {
+                                        set last 0
+                                    } elseif { $last >= $size } {
+                                        set last [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    # Make sure that 'first' is lesser than 'last'.
+                    if { $first > $last } {
+                        set param $first
+
+                        set first $last
+                        set last  $param
+                    }
+
+                    # Compute the shifting amount that needs to be applied.
+                    set amount [expr { $first-$last }]
+
+                    # Remove the elements included between 'first' and 'last' (inclusive) from the listbox variable.
+                    set ::ms::current($w,values) [lremove $::ms::current($w,values) $first $last]
+
+                    # Update the listbox with the new values.
+                    {*}$address configure -listvariable ::ms::current($w,values)
+
+                    # Check the 'selectmode'.
+                    switch -- $::ms::current($w,selectmode) {
+                        single {
+                            # Get the currently selected index.
+                            set currently_selected_index [lindex $::ms::data($w,selected_indexes) 0]
+
+                            # Check it against the indexes that needs to be removed.
+                            if { ($currently_selected_index >= $first) && ($currently_selected_index <= $last) } {
+                                # Select the first index.
+                                # Note: Remember one index must always be selected.
+                                set ::ms::data($w,selected_indexes) [list 0]
+                            } elseif { $currently_selected_index > $last } {
+                                # Shift the currently selected index by 'amount'.
+                                set ::ms::data($w,selected_indexes) [list [expr { $currently_selected_index+$amount }]]
+                            }
+                        }
+                        multiple {
+                            # Initialize the new selected indexes list.
+                            set new_selected_indexes [list ]
+
+                            # Check each currently selected index against the index that needs to be removed.
+                            foreach currently_selected_index $::ms::data($w,selected_indexes) {
+                                if { $currently_selected_index < $first } {
+                                    # Keep the currently selected index.
+                                    lappend new_selected_indexes $currently_selected_index
+                                } elseif { $currently_selected_index > $last } {
+                                    # Shift the currently selected index by 'amount'.
+                                    lappend new_selected_indexes [expr { $currently_selected_index+$amount }]
+                                }
+                            }
+
+                            # Check if the new selected indexes list is empty.
+                            # Note: Remember one index must always be selected.
+                            switch -- [llength $new_selected_indexes] {
+                                0   {
+                                    # Select the first index.
+                                    # Note: Remember one index must always be selected.
+                                    set new_selected_indexes [list 0]
+                                }
+                            }
+
+                            # Update the selected indexes list.
+                            set ::ms::data($w,selected_indexes) $new_selected_indexes
+                        }
+                    }
+
+                    # Update the preselected index.
+                    if { $::ms::data($w,preselected_index) == $first } {
+                        # Move the preselected index to the new last selected index.
+                        set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+                    } elseif { $::ms::data($w,preselected_index) > $last } {
+                        # Shift the preselected index by 'amount'.
+                        set ::ms::data($w,preselected_index) [expr { $::ms::data($w,preselected_index)+$amount }]
+                    }
+
+                    # Recolor each listbox index with the appropriate colors.
+                    set index 0
+                    while { $index < $size } {
+                        if { $index in $::ms::data($w,selected_indexes) } {
+                            {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                             -foreground $::ms::data($w,selectforeground);
+                        } elseif { $index == $::ms::data($w,preselected_index) } {
+                            {*}$address itemconfigure $index -background $::ms::data($w,preselectbackground) \
+                                                             -foreground $::ms::data($w,preselectforeground);
+                        } else {
+                            {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                             -foreground $::ms::data($w,foreground);
+                        }
+
+                        incr index
+                    }
+
+                    # Set the new 'anchor' index.
+                    {*}$address selection anchor $last_selected
+
+                    # Set the active style.
+                    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                    # Activate the 'last_selected'.
+                    {*}$address activate $last_selected
+
+                    # Adjust the listbox viewport so that the 'last_selected' index will be viewable.
+                    {*}$address see $last_selected
+
+                    return ""
                 }
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
@@ -3561,8 +3831,8 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
         get {
             # Synopsis:
             #
-            # *window* **get** *first*
             # *window* **get** *first* *last*
+            # *window* **get** *index*
             switch -- [llength $args] {
                 1   -
                 2   {
@@ -3673,24 +3943,185 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                 }
             }
         }
+        index {
+            # Synopsis:
+            #
+            # *window* **index** *index*
+            switch -- [llength $args] {
+                1   {
+                    set index $args
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
+
+                    # Check if 'index' is the special word 'end'.
+                    switch -nocase -- $index {
+                        end     { return [expr { $size-1 }] }
+                        default {
+                            # Check that 'index' is a positive integer value.
+                            switch -- [string is integer -strict $index] {
+                                0   {
+                                    try {
+                                        {*}$address index $index
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$index'." $caller_info
+                                    } on ok { result } {
+                                        return $result
+                                    }
+                                }
+                                1   {
+                                    if { $index < 0 } {
+                                        set index 0
+                                    } elseif { $index >= $size } {
+                                        set index [expr { $size-1 }]
+                                    } else {
+                                        return $index
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                default { ::ms::Error "Invalid number of arguments." $caller_info }
+            }
+        }
         insert {
             # Synopsis:
             #
             # *window* **insert** *index* *element* ?*element*? ... ?*element*?
+
             switch -- [llength $args] {
-                0       -
-                1       { ::ms::Error "Invalid number of arguments." $caller_info }
+                0   -
+                1   { ::ms::Error "Invalid number of arguments." $caller_info }
+            }
+
+            set index [lindex  $args 0]
+            set args  [lremove $args 0]
+
+            # Check the widget's physical state.
+            switch -- $::ms::current($w,state) {
+                disabled { return "" }
+            }
+
+            # Check if there are items associated to the listbox.
+            switch -- [llength $::ms::current($w,values)] {
+                0   { return "" }
+            }
+
+            # Get the listbox size.
+            set size [{*}$address size]
+
+            # Check if 'index' is the special word 'end'.
+            switch -nocase -- $index {
+                end     { set index [expr { $size-1 }] }
                 default {
-                    # Execute the command.
-                    try {
-                        {*}$address insert {*}$args
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok {} {
-                        return ""
+                    # Check that 'index' is a positive integer value.
+                    switch -- [string is integer -strict $index] {
+                        0   {
+                            try {
+                                {*}$address index $index
+                            } on error {} {
+                                ::ms::Error "Invalid index, '$index'." $caller_info
+                            } on ok { result } {
+                                set index $result
+                            }
+                        }
+                        1   {
+                            if { $index < 0 } {
+                                set index 0
+                            } elseif { $index >= $size } {
+                                set index [expr { $size-1 }]
+                            }
+                        }
                     }
                 }
             }
+
+            # Compute the shifting amount that needs to be applied.
+            set amount [expr { [llength $args]-1 }]
+
+            # Add the new elements to the listbox variable at the 'index' position.
+            set ::ms::current($w,values) [linsert $::ms::current($w,values) $index {*}$args]
+
+            # Update the listbox with the new values.
+            {*}$address configure -listvariable ::ms::current($w,values)
+
+            # Check the 'selectmode'.
+            switch -- $::ms::current($w,selectmode) {
+                single {
+                    # Get the currently selected index.
+                    set currently_selected_index [lindex $::ms::data($w,selected_indexes) 0]
+
+                    # Check the currently selected index against the index provided.
+                    if { $currently_selected_index >= $index } {
+                        # Shift the currently selected index by 'amount'.
+                        set ::ms::data($w,selected_indexes) [expr { $currently_selected_index+$amount }]
+                    }
+                }
+                multiple {
+                    # Initialize the new selected indexes list.
+                    set new_selected_indexes [list ]
+
+                    # Check each currently selected index against the index provided.
+                    foreach currently_selected_index $::ms::data($w,selected_indexes) {
+                        if { $currently_selected_index < $index } {
+                            # Keep the currently selected index.
+                            lappend new_selected_indexes $currently_selected_index
+                        } else {
+                            # Shift the currently selected index by 'amount'.
+                            lappend new_selected_indexes [expr { $currently_selected_index+$amount }]
+                        }
+                    }
+
+                    # Update the selected indexes list.
+                    set ::ms::data($w,selected_indexes) $selected_indexes
+                }
+            }
+
+            # Update the preselected index.
+            if { $::ms::data($w,preselected_index) == $first } {
+                # Move the preselected index to the new last selected index.
+                set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+            } elseif { $::ms::data($w,preselected_index) > $last } {
+                # Shift the preselected index by 'amount'.
+                set ::ms::data($w,preselected_index) [expr { $::ms::data($w,preselected_index)+$amount }]
+            }
+
+            # Recolor each listbox index with the appropriate colors.
+            set index 0
+            while { $index < $size } {
+                if { $index in $::ms::data($w,selected_indexes) } {
+                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                     -foreground $::ms::data($w,selectforeground);
+                } elseif { $index == $::ms::data($w,preselected_index) } {
+                    {*}$address itemconfigure $index -background $::ms::data($w,preselectbackground) \
+                                                     -foreground $::ms::data($w,preselectforeground);
+                } else {
+                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                     -foreground $::ms::data($w,foreground);
+                }
+
+                incr index
+            }
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $last_selected
+
+            # Set the active style.
+            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+            # Activate the 'last_selected'.
+            {*}$address activate $last_selected
+
+            # Adjust the listbox viewport so that the 'last_selected' index will be viewable.
+            {*}$address see $last_selected
+
+            return ""
         }
         instate {
             # Synopsis:
@@ -3767,94 +4198,22 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
         }
-        itemcget {
+        nearest {
             # Synopsis:
             #
-            # *window* **itemcget** *index* *option*
+            # *window* **nearest** *y*
             switch -- [llength $args] {
-                2   {
+                1   {
                     # Execute the command.
                     try {
-                        {*}$address itemcget {*}$args
+                        {*}$address nearest $args
                     } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
+                        ::ms::Error "Invalid value, '$args'" $caller_info
                     } on ok { result } {
                         return $result
                     }
                 }
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
-            }
-        }
-        itemconfigure {
-            # Synopsis:
-            #
-            # *window* **itemconfigure** *index*
-            # *window* **itemconfigure** *index* *option*
-            # *window* **itemconfigure** *index* *option* *value* ?*option value*? ... ?*option value*?
-            switch -- [llength $args] {
-                0   { ::ms::Error "Invalid number of arguments." $caller_info }
-                1   {
-                    # Synopsis:
-                    #
-                    # *window* **itemconfigure** *index*
-                    set index $args
-
-                    # Execute the command.
-                    try {
-                        {*}$address itemconfigure $index
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok { result } {
-                        return $result
-                    }
-                }
-                2   {
-                    # Synopsis:
-                    #
-                    # *window* **itemconfigure** *index* *option*
-                    set index  [lindex $args 0]
-                    set option [lindex $args 1]
-
-                    # Execute the command.
-                    try {
-                        {*}$address itemconfigure $index $option
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok { result } {
-                        return $result
-                    }
-                }
-                default {
-                    # Synopsis:
-                    #
-                    # *window* **itemconfigure** *index* *option* *value* ?*option value*? ... ?*option value*?
-                    set index  [lindex  $args 0]
-                    set args   [lremove $args 0]
-
-                    # Check that 'args' forms a valid 'option/value' list.
-                    switch -- [expr { [llength $args]%2 }] {
-                        0   {
-                            # Execute the command.
-                            try {
-                                {*}$address coord $tagOrId {*}$args
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                return ""
-                            }
-                        }
-                        default { ::ms::Error "Invalid number of arguments." $caller_info }
-                    }
-
-                    # Execute the command.
-                    try {
-                        {*}$address itemconfigure $index {*}$args
-                    } on error { errortext errorcode } {
-                        ::ms::Error "$errortext" $caller_info
-                    } on ok {} {
-                        return ""
-                    }
-                }
             }
         }
         scan {
@@ -3867,6 +4226,16 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                     set option [lindex $args 0]
                     set x      [lindex $args 1]
                     set y      [lindex $args 2]
+
+                    # Check the widget's physical state.
+                    switch -- $::ms::current($w,state) {
+                        disabled { return "" }
+                    }
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
 
                     # Check the 'option' provided.
                     switch -- $option {
@@ -3887,60 +4256,167 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
         }
+        see {
+            # Synopsis:
+            #
+            # *window* **see** *index*
+            switch -- [llength $args] {
+                1   {
+                    set index $args
+
+                    # Check the widget's physical state.
+                    switch -- $::ms::current($w,state) {
+                        disabled { return "" }
+                    }
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
+
+                    # Check if 'index' is the special word 'end'.
+                    switch -nocase -- $index {
+                        end     { set index [expr { $size-1 }] }
+                        default {
+                            # Check that 'index' is a positive integer value.
+                            switch -- [string is integer -strict $index] {
+                                0   {
+                                    try {
+                                        {*}$address index $index
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$index'." $caller_info
+                                    } on ok { result } {
+                                        set index $result
+                                    }
+                                }
+                                1   {
+                                    if { $index < 0 } {
+                                        set index 0
+                                    } elseif { $index >= $size } {
+                                        set index [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    # Execute the command.
+                    {*}$address see $index
+
+                    return ""
+                }
+                default { ::ms::Error "Invalid number of arguments." $caller_info }
+            }
+        }
         selection {
             # Synopsis:
             #
-            # *window* **selection** **anchor**   *index*
-            # *window* **selection** **clear**    *first*
             # *window* **selection** **clear**    *first* *last*
+            # *window* **selection** **clear**    *indexList*
             # *window* **selection** **includes** *index*
-            # *window* **selection** **set**      *first*
             # *window* **selection** **set**      *first* *last*
+            # *window* **selection** **set**      *indexList*
             switch -- [llength $args] {
                 2   {
                     # Synopsis:
                     #
-                    # *window* **selection** **anchor**   *index*
-                    # *window* **selection** **clear**    *first*
+                    # *window* **selection** **clear**    *indexList*
                     # *window* **selection** **includes** *index*
-                    # *window* **selection** **set**      *first*
+                    # *window* **selection** **set**      *indexList*
                     set option [lindex $args 0]
+
+                    # Check the widget's physical state.
+                    switch -- $::ms::current($w,state) {
+                        disabled { return "" }
+                    }
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
 
                     # Check the 'option' provided.
                     switch -- $option {
-                        anchor {
-                            # Synopsis:
-                            #
-                            # *window* **selection** **anchor** *index*
-                            set index [lindex $args 1]
-
-                            # Execute the command.
-                            try {
-                                {*}$address selection anchor $index
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                return ""
-                            }
-                        }
                         clear {
                             # Synopsis:
                             #
-                            # *window* **selection** **clear** *first*
-                            set first [lindex $args 1]
+                            # *window* **selection** **clear** *indexList*
+                            set indexList [lindex $args 1]
+
+                            # Check every index of 'indexList'.
+                            set checked_indexList [list ]
+                            foreach index $indexList {
+                                switch -nocase -- $index {
+                                    end     { set index [expr { $size-1 }] }
+                                    default {
+                                        # Check that 'index' is a positive integer value.
+                                        switch -- [string is integer -strict $index] {
+                                            0   {
+                                                try {
+                                                    {*}$address index $index
+                                                } on error {} {
+                                                    ::ms::Error "Invalid index, '$index'." $caller_info
+                                                } on ok { result } {
+                                                    set index $result
+                                                }
+                                            }
+                                            1   {
+                                                if { $index < 0 } {
+                                                    set index 0
+                                                } elseif { $index >= $size } {
+                                                    set index [expr { $size-1 }]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                lappend checked_indexList $index
+                            }
+
+                            # If the 'preselected' index is not selected, color it with the 'not selected' colors.
+                            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                                # Deselect the 'preselected' index by coloring it with the 'not selected' colors.
+                                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                            -foreground $::ms::data($w,foreground);
+                            }
 
                             # Execute the command.
-                            try {
-                                {*}$address selection clear $first
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                # Deselect the preselection of the index provided.
-                                {*}$address itemconfigure $first -background $::ms::current($w,background) \
-                                                                 -foreground $::ms::current($w,foreground);
+                            switch -- $::ms::current($w,selectmode) {
+                                single   {}
+                                multiple {
+                                    # Iterate every index in the checked index list.
+                                    foreach index $checked_indexList {
+                                        # Check if 'index' is already selected.
+                                        set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                                        switch -- $i {
+                                            -1      { continue }
+                                            default {
+                                                # Check if 'index' is the only index selected.
+                                                switch -- [llength $::ms::data($w,selected_indexes)] {
+                                                    1       { break }
+                                                    default {
+                                                        # Deselect 'index' by coloring it with the 'not selected' colors.
+                                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                                         -foreground $::ms::data($w,foreground);
 
-                                return ""
+                                                        # Update the selected indexes list.
+                                                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
+
+                            return ""
                         }
                         includes {
                             # Synopsis:
@@ -3948,32 +4424,149 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                             # *window* **selection** **includes** *index*
                             set index [lindex $args 1]
 
+                            # Check if 'index' is the special word 'end'.
+                            switch -nocase -- $index {
+                                end     { set index [expr { $size-1 }] }
+                                default {
+                                    # Check that 'index' is a positive integer value.
+                                    switch -- [string is integer -strict $index] {
+                                        0   {
+                                            try {
+                                                {*}$address index $index
+                                            } on error {} {
+                                                ::ms::Error "Invalid index, '$index'." $caller_info
+                                            } on ok { result } {
+                                                set index $result
+                                            }
+                                        }
+                                        1   {
+                                            if { $index < 0 } {
+                                                set index 0
+                                            } elseif { $index >= $size } {
+                                                set index [expr { $size-1 }]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
                             # Execute the command.
-                            try {
-                                {*}$address selection includes $index
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok { result } {
-                                return $result
+                            if { $index in $::ms::data($w,selected_indexes) } {
+                                return 1
+                            } else {
+                                return 0
                             }
                         }
                         set {
                             # Synopsis:
                             #
-                            # *window* **selection** **set** *first*
-                            set first [lindex $args 1]
+                            # *window* **selection** **set** *indexList*
+                            set indexList [lindex $args 1]
+
+                            # Check every index of 'indexList'.
+                            set checked_indexList [list ]
+                            foreach index $indexList {
+                                switch -nocase -- $index {
+                                    end     { set index [expr { $size-1 }] }
+                                    default {
+                                        # Check that 'index' is a positive integer value.
+                                        switch -- [string is integer -strict $index] {
+                                            0   {
+                                                try {
+                                                    {*}$address index $index
+                                                } on error {} {
+                                                    ::ms::Error "Invalid index, '$index'." $caller_info
+                                                } on ok { result } {
+                                                    set index $result
+                                                }
+                                            }
+                                            1   {
+                                                if { $index < 0 } {
+                                                    set index 0
+                                                } elseif { $index >= $size } {
+                                                    set index [expr { $size-1 }]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                lappend checked_indexList $index
+                            }
+
+                            # If the 'preselected' index is not selected, color it with the 'not selected' colors.
+                            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                                # Deselect the 'preselected' index by coloring it with the 'not selected' colors.
+                                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                            -foreground $::ms::data($w,foreground);
+                            }
+
+                            # Get the last index to select from the checked index list.
+                            set last_checked [lindex $checked_indexList end]
 
                             # Execute the command.
-                            try {
-                                {*}$address selection set $first
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                # Set the new preselected index.
-                                set ::ms::data($w,preselected_index) $first
+                            switch -- $::ms::current($w,selectmode) {
+                                single {
+                                    # Note: The 'single' select mode doesn't allow more than one index selected at the time.
+                                    #       We will select only the 'last_checked' index and deselect everything else.
 
-                                return ""
+                                    # Check if the 'last_checked' index is already selected or not.
+                                    if { $last_checked ni $::ms::data($w,selected_indexes) } {
+                                        # Get the current selected index.
+                                        set current [lindex $::ms::data($w,selected_indexes) 0]
+
+                                        # Deselect the 'current' index by coloring it with the 'not selected' colors.
+                                        {*}$address itemconfigure $current -background $::ms::data($w,background) \
+                                                                           -foreground $::ms::data($w,foreground);
+
+                                        # Select the 'last_checked' index by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $last_checked -background $::ms::data($w,selectbackground) \
+                                                                                -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        set ::ms::data($w,selected_indexes) [list $last_checked]
+                                    }
+                                }
+                                multiple {
+                                    # Deselect every listbox index by coloring them with the 'not selected' colors.
+                                    set index 0
+                                    while { $index < $size } {
+                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                         -foreground $::ms::data($w,foreground);
+
+                                        incr index
+                                    }
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [list ]
+
+                                    foreach index $checked_indexList {
+                                        # Select 'index' by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                         -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        lappend ::ms::data($w,selected_indexes) $index
+                                    }
+                                }
                             }
+
+                            # Set the new 'preselected' index.
+                            set ::ms::data($w,preselected_index) $last_checked
+
+                            # Set the new 'anchor' index.
+                            {*}$address selection anchor $last_checked
+
+                            # Set the active style.
+                            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                            # Activate the 'last_checked'.
+                            {*}$address activate $last_checked
+
+                            # Adjust the listbox viewport so that the 'last_checked' index will be viewable.
+                            {*}$address see $last_checked
+
+                            return ""
                         }
                     }
                 }
@@ -3986,6 +4579,81 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                     set first  [lindex $args 1]
                     set last   [lindex $args 2]
 
+                    # Check the widget's physical state.
+                    switch -- $::ms::current($w,state) {
+                        disabled { return "" }
+                    }
+
+                    # Check if there are items associated to the listbox.
+                    switch -- [llength $::ms::current($w,values)] {
+                        0   { return "" }
+                    }
+
+                    # Get the listbox size.
+                    set size [{*}$address size]
+
+                    # Check if 'first' is a special word 'end'.
+                    switch -nocase -- $first {
+                        end     { set first [expr { $size-1 }] }
+                        default {
+                            # Check that 'first' is a positive integer value.
+                            switch -- [string is integer -strict $first] {
+                                0   {
+                                    try {
+                                        {*}$address index $first
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$first'." $caller_info
+                                    } on ok { result } {
+                                        set first $result
+                                    }
+                                }
+                                1   {
+                                    if { $first < 0 } {
+                                        set first 0
+                                    } elseif { $first >= $size } {
+                                        set first [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    # Check if 'last' is the special word 'end'.
+                    switch -nocase -- $last {
+                        end     { set last [expr { $size-1 }] }
+                        default {
+                            # Check that 'last' is a positive integer value.
+                            switch -- [string is integer -strict $index] {
+                                0   {
+                                    try {
+                                        {*}$address index $last
+                                    } on error {} {
+                                        ::ms::Error "Invalid index, '$last'." $caller_info
+                                    } on ok { result } {
+                                        set last $result
+                                    }
+                                }
+                                1   {
+                                    if { $last < 0 } {
+                                        set last 0
+                                    } elseif { $last >= $size } {
+                                        set last [expr { $size-1 }]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    # Check that the 'first' index is smaller the the 'last' index.
+                    if { $first > $last } {
+                        # Memorize the 'first' index.
+                        set index $first
+
+                        # Switch the two indexes.
+                        set first $last
+                        set last  $index
+                    }
+
                     # Check the 'option' provided.
                     switch -- $option {
                         clear {
@@ -3993,42 +4661,205 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                             #
                             # *window* **selection** **clear** *first* *last*
 
-                            # Execute the command.
-                            try {
-                                {*}$address selection clear $first
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                # Deselect the preselection of the indexes provided.
-                                set index $first
-                                while { $index < [expr { $last+1 }] } {
-                                    {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                                                     -foreground $::ms::current($w,foreground);
-
-                                    incr index
-                                }
-
-                                return ""
+                            # If the 'preselected' index is not selected, color it with the 'not selected' colors.
+                            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                            -foreground $::ms::data($w,foreground);
                             }
+
+                            # Check the 'selectmode'.
+                            switch -- $::ms::current($w,selectmode) {
+                                single   { return "" }
+                                multiple {
+                                    # Check if every selected index are inbetween the range delimited by 'first' and 'last' (inclusive)
+                                    # or there are some selected index outside this range.
+                                    set found 0
+                                    foreach index $::ms::data($w,selected_indexes) {
+                                        if { ($index >= $first) || ($index <= $last) } {
+                                            continue
+                                        } else {
+                                            set found 1
+                                            break
+                                        }
+                                    }
+
+                                    # Check the 'found' variable.
+                                    switch -- $found {
+                                        0   {
+                                            # Note: All the current selected indexes are inbetween the range delimited by
+                                            #       'first' and 'last' (inclusive).
+
+                                            # Get the current last selected index.
+                                            set last_selected [lindex $::ms::data($w,selected_indexes) end]
+
+                                            # Deselect every index inbetween 'first' and 'last' (inclusive) by coloring them
+                                            # with the 'not selected' colors.
+                                            set index $first
+                                            while { $index <= $last } {
+                                                {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                                 -foreground $::ms::data($w,foreground);
+
+                                                incr index
+                                            }
+
+                                            # Select the 'last_selected' index by coloring it with the 'selected' colors.
+                                            {*}$address itemconfigure $last_selected -background $::ms::data($w,selectbackground) \
+                                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                            # Update the selected indexes list.
+                                            set ::ms::data($w,selected_indexes) [list $last_selected]
+                                        }
+                                        1   {
+                                            # Note: At least one index is outside the range delimited by 'first' and 'last'.
+
+                                            # Deselect every index inbetween 'first' and 'last' (inclusive) by coloring them
+                                            # with the 'not selected' colors.
+                                            set index $first
+                                            while { $index <= $last } {
+                                                {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                                 -foreground $::ms::data($w,foreground);
+
+                                                # Update the selected indexes list.
+                                                set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                                                set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+
+                                                incr index
+                                            }
+
+                                            # Get the current last selected index.
+                                            set last_selected [lindex $::ms::data($w,selected_indexes) end]
+                                        }
+                                    }
+                                }
+                            }
+
+                            # Set the new 'preselected' index.
+                            set ::ms::data($w,preselected_index) $last_selected
+
+                            # Set the new 'anchor' index.
+                            {*}$address selection anchor $last_selected
+
+                            # Set the active style.
+                            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                            # Activate the 'index'.
+                            {*}$address activate $last_selected
+
+                            # Adjust the listbox viewport so that the 'last_selected' index will be viewable.
+                            {*}$address see $last_selected
+
+                            return ""
                         }
                         set {
                             # Synopsis:
                             #
-                            # *window* **selection** **set** *first*
+                            # *window* **selection** **set** *first* *last*
 
-                            # Execute the command.
-                            try {
-                                {*}$address selection set $first $last
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                # Set the new preselected index.
-                                set ::ms::data($w,preselected_index) $last
-
-                                return ""
+                            # If the 'preselected' index is not selected, color it with the 'not selected' colors.
+                            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                                # Deselect the 'preselected' index by coloring it with the 'not selected' colors.
+                                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                            -foreground $::ms::data($w,foreground);
                             }
+
+                            # Check the 'selectmode'
+                            switch -- $::ms::current($w,selectmode) {
+                                single {
+                                    # Note: The 'single' select mode doesn't allow more than one index selected at the time.
+                                    #       We will select only the 'last' index and deselect everything else.
+
+                                    # Check if the 'last' index is already selected or not.
+                                    if { $last ni $::ms::data($w,selected_indexes) } {
+                                        # Deselect every listbox index by coloring them with the 'not selected' colors.
+                                        set index 0
+                                        while { $index < $size } {
+                                            {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                             -foreground $::ms::data($w,foreground);
+
+                                            incr index
+                                        }
+
+                                        # Select the 'last' index by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $last -background $::ms::data($w,selectbackground) \
+                                                                        -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        set ::ms::data($w,selected_indexes) [list $last]
+
+                                        # Set the 'preselected' index.
+                                        set ::ms::data($w,preselected_index) $last
+
+                                        # Set the new 'anchor' index.
+                                        {*}$address selection anchor $last
+
+                                        # Set the active style.
+                                        {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                                        # Activate the 'last' index.
+                                        {*}$address activate $last
+
+                                        # Adjust the listbox viewport so that the 'last' index will be viewable.
+                                        {*}$address see $last
+                                    }
+                                }
+                                multiple {
+                                    # Deselect every listbox index by coloring them with the 'not selected' colors.
+                                    set index 0
+                                    while { $index < $size } {
+                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                         -foreground $::ms::data($w,foreground);
+
+                                        incr index
+                                    }
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [list ]
+
+                                    # Iterate all the indexes inbetween the range delimited by 'first' and 'last' (inclusive).
+                                    set index $first
+                                    while { $index <= $last } {
+                                        # Select 'index' by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                         -foreground $::ms::data($w,selectforeground);
+
+                                        # Add 'index' to the selected indexes.
+                                        lappend ::ms::data($w,selected_indexes) $index
+
+                                        incr index
+                                    }
+
+                                    # Set the 'preselected' index.
+                                    set ::ms::data($w,preselected_index) $last
+
+                                    # Set the new 'anchor' index.
+                                    {*}$address selection anchor $last
+
+                                    # Set the active style.
+                                    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                                    # Activate the 'last' index.
+                                    {*}$address activate $last
+
+                                    # Adjust the listbox viewport so that the 'last' index will be viewable.
+                                    {*}$address see $last
+                                }
+                            }
+
+                            return ""
                         }
                     }
+                }
+                default { ::ms::Error "Invalid number of arguments." $caller_info }
+            }
+        }
+        size {
+            # Synopsis:
+            #
+            # *window* **size**
+            switch -- [llength $args] {
+                0   {
+                    # Execute the command.
+                    return [{*}$address $size]
                 }
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
@@ -4053,14 +4884,11 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                     # *window* **state** *statespec*
                     set statespec [lindex $args 0]
 
-                    puts "statespec: $statespec"
-
                     switch -- $statespec {
                         ""      -
                         normal  { set statespec $::ms::data(statespec,normal) }
                         default {
                             foreach state $statespec {
-                                puts "state: $state"
                                 switch -- [::ms::Check_State $state] {
                                     invalid { ::ms::Error "Invalid statespec, '$state'." $caller_info }
                                 }
@@ -4098,18 +4926,66 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                     ##                                   ##
                     #######################################
 
-                    # Note: 'background', 'borderwidth', 'columns', 'cursor', 'disabledforeground', 'font', 'foreground',
-                    #       'justify', 'preselectbackground', 'preselectforeground', 'relief', 'rows', 'selectbackground'
-                    #       and 'selectforeground' are not allowed to change if the statespec changes.
+                    # Note: 'borderwidth', 'columns', 'cursor', ''font', 'justify', 'relief' and 'rows'
+                    #       are not allowed to change if the statespec changes.
 
                     # Note: Tk listboxes don't understands styles, at least not natively.
                     #       No internal styles needs to be created.
 
+                    # background
+                    switch -- $::ms::managed_by($w,background) {
+                        developer { set ::ms::data($w,background) $::ms::current($w,background) }
+                        Tk        { set ::ms::data($w,background) [_ttk_style lookup $::ms::current($w,style) -background $::ms::data($w,statespec) $::ms::default($w,background)] }
+                    }
+
                     # bordercolor
                     switch -- $::ms::managed_by($w,bordercolor) {
-                        developer { set bordercolor $::ms::current($w,bordercolor) }
-                        Tk        { set bordercolor [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+                        developer { set ::ms::data($w,bordercolor) $::ms::current($w,bordercolor) }
+                        Tk        { set ::ms::data($w,bordercolor) [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
                     }
+
+                    # foreground
+                    switch -- $::ms::managed_by($w,foreground) {
+                        developer { set ::ms::data($w,foreground) $::ms::current($w,foreground) }
+                        Tk        { set ::ms::data($w,foreground) [_ttk_style lookup $::ms::current($w,style) -foreground $::ms::data($w,statespec) $::ms::default($w,foreground)] }
+                    }
+
+                    # preselectbackground
+                    switch -- $::ms::managed_by($w,preselectbackground) {
+                        developer { set ::ms::data($w,preselectbackground) $::ms::current($w,preselectbackground) }
+                        Tk        { set ::ms::data($w,preselectbackground) [_ttk_style lookup $::ms::current($w,style) -preselectbackground $::ms::data($w,statespec) $::ms::default($w,preselectbackground)] }
+                    }
+
+                    # preselectforeground
+                    switch -- $::ms::managed_by($w,preselectforeground) {
+                        developer { set ::ms::data($w,preselectforeground) $::ms::current($w,preselectforeground) }
+                        Tk        { set ::ms::data($w,preselectforeground) [_ttk_style lookup $::ms::current($w,style) -preselectforeground $::ms::data($w,statespec) $::ms::default($w,preselectforeground)] }
+                    }
+
+                    # selectbackground
+                    switch -- $::ms::managed_by($w,selectbackground) {
+                        developer { set ::ms::data($w,selectbackground) $::ms::current($w,selectbackground) }
+                        Tk        { set ::ms::data($w,selectbackground) [_ttk_style lookup $::ms::current($w,style) -selectbackground $::ms::data($w,statespec) $::ms::default($w,selectbackground)] }
+                    }
+
+                    # selectborderwidth
+                    switch -- $::ms::managed_by($w,selectborderwidth) {
+                        developer { set ::ms::data($w,selectborderwidth) $::ms::current($w,selectborderwidth) }
+                        Tk        { set ::ms::data($w,selectborderwidth) [_ttk_style lookup $::ms::current($w,style) -selectborderwidth $::ms::data($w,statespec) $::ms::default($w,selectborderwidth)] }
+                    }
+
+                    # selectforeground
+                    switch -- $::ms::managed_by($w,selectforeground) {
+                        developer { set ::ms::data($w,selectforeground) $::ms::current($w,selectforeground) }
+                        Tk        { set ::ms::data($w,selectforeground) [_ttk_style lookup $::ms::current($w,style) -selectforeground $::ms::data($w,statespec) $::ms::default($w,selectforeground)] }
+                    }
+
+                    set listbox_options [list         -background $::ms::data($w,background) \
+                                              -disabledforeground $::ms::data($w,foreground) \
+                                                      -foreground $::ms::data($w,foreground) \
+                                                -selectbackground $::ms::data($w,selectbackground) \
+                                               -selectborderwidth $::ms::data($w,selectborderwidth) \
+                                                -selectforeground $::ms::data($w,selectforeground)];
 
                     # Note: The '-bordercolor' option is not understanded by Tk listboxes, but is made available trough
                     #       a carefull use of the '-borderwidth', '-highlightbackground', '-highlightcolor',
@@ -4120,23 +4996,59 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                     switch -- $::ms::current($w,relief) {
                         flat  -
                         solid {
-                            set listbox_options [list -highlightbackground $bordercolor \
-                                                           -highlightcolor $bordercolor];
+                            lappend listbox_options -highlightbackground $::ms::data($w,bordercolor) \
+                                                         -highlightcolor $::ms::data($w,bordercolor);
                         }
                         default {
-                            set listbox_options [list -highlightbackground $::ms::current($w,background) \
-                                                           -highlightcolor $::ms::current($w,background)];
+                            lappend listbox_options -highlightbackground $::ms::data($w,background) \
+                                                         -highlightcolor $::ms::data($w,background);
                         }
                     }
 
                     # Check if the widget is scrollable or not.
                     switch -- $::ms::current($w,scrollable) {
-                        false { interp invokehidden {} $w configure {*}$listbox_options }
-                        true  {
+                        false {
+                            interp invokehidden {} $w configure {*}$listbox_options
+
+                            # Recolor each index with the appropriate colors.
+                            set index 0
+                            while { $index < [interp invokehidden {} $w size] } {
+                                if { $index in $::ms::data($w,selected_indexes) } {
+                                    interp invokehidden {} $w itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                                   -foreground $::ms::data($w,selectforeground);
+                                } elseif { $index == $::ms::data($w,preselected_index) } {
+                                    interp invokehidden {} $w itemconfigure $index -background $::ms::data($w,preselectbackground) \
+                                                                                   -foreground $::ms::data($w,preselectforeground);
+                                } else {
+                                    interp invokehidden {} $w itemconfigure $index -background $::ms::data($w,background) \
+                                                                                   -foreground $::ms::data($w,foreground);
+                                }
+
+                                incr index
+                            }
+                        }
+                        true {
                             interp invokehidden {} $w state $::ms::data($w,statespec)
                             $w.fake_x state $::ms::data($w,statespec)
                             $w.fake_y state $::ms::data($w,statespec)
                             $w.listbox configure {*}$listbox_options
+
+                            # Recolor each index with the appropriate colors.
+                            set index 0
+                            while { $index < [$w.listbox size] } {
+                                if { $index in $::ms::data($w,selected_indexes) } {
+                                    $w.listbox itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                    -foreground $::ms::data($w,selectforeground);
+                                } elseif { $index == $::ms::data($w,preselected_index) } {
+                                    $w.listbox itemconfigure $index -background $::ms::data($w,preselectbackground) \
+                                                                    -foreground $::ms::data($w,preselectforeground);
+                                } else {
+                                    $w.listbox itemconfigure $index -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+                                }
+
+                                incr index
+                            }
                         }
                     }
 
@@ -4165,98 +5077,112 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
             # *window* **xview** **moveto** *fraction*
             # *window* **xview** **scroll** *number* *what*
 
-            # Check if the widget has an active horizontal scrollbar.
-            switch -- $::ms::data($w,scrollx) {
-                on  {
-                    switch -- [llength $args] {
-                        0   {
-                            # Synopsis:
-                            #
-                            # *window* **xview**
-
-                            # Execute the command.
-                            return [interp invokehidden {} $w xview]
-                        }
-                        1   {
-                            # Synopsis:
-                            #
-                            # *window* **xview** *index*
-                            set index $args
-
-                            try {
-                                interp invokehidden {} $w xview $index
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                return ""
-                            }
-                        }
-                        2   {
-                            # Synopsis:
-                            #
-                            # *window* **xview** **moveto** *fraction*
-                            set option   [lindex $args 0]
-                            set fraction [lindex $args 1]
-
-                            # Check the 'option' provided.
-                            switch -- $option {
-                                moveto  {}
-                                default { ::ms::Error "Invalid option, '$option'." $caller_info }
-                            }
-
-                            # Check that the 'fraction' provided is a double.
-                            switch -- [string is double -strict $fraction] {
-                                0   { ::ms::Error "Invalid value, '$fraction'." $caller_info }
-                                1   {
-                                    # Check that the 'fraction' provided is in the range [0,1.0].
-                                    # Truncate if necessary.
-                                    if { $fraction < 0 } {
-                                        set fraction 0
-                                    } elseif { $fraction > 1.0 } {
-                                        set fraction 1.0
-                                    }
-                                }
-                            }
-
-                            # Execute the command.
-                            interp invokehidden {} $w xview moveto $fraction
-
-                            return ""
-                        }
-                        3   {
-                            # Synopsis:
-                            #
-                            # *window* **xview** **scroll** *number* *what*
-                            set option [lindex $args 0]
-                            set number [lindex $args 1]
-                            set what   [lindex $args 2]
-
-                            # Check the 'option' provided.
-                            switch -- $option {
-                                scroll  {}
-                                default { ::ms::Error "Invalid option, '$option'." $caller_info }
-                            }
-
-                            # Check the 'number' provided.
-                            switch -- [string is integer -strict $number] {
-                                0   { ::ms::Error "Invalid value, '$number'." $caller_info }
-                            }
-
-                            # Check the 'what' provided.
-                            switch -- $what {
-                                units   -
-                                pages   {}
-                                default { ::ms::Error "Invalid value, '$what'." $caller_info }
-                            }
-
-                            # Execute the command.
-                            interp invokehidden {} $w xview scroll $number $what
-
-                            return ""
-                        }
-                        default { ::ms::Error "Invalid number of arguments." $caller_info }
+            # Check if the widget is scrollable or not.
+            switch -- $::ms::current($w,scrollable) {
+                false {
+                    # Check if the simple listbox is linked to an horizontal scrollbar.
+                    switch -- $::ms::current($w,xscrollcommand) {
+                        ""      { return "" }
+                        default { set address [list interp invokehidden {} $w] }
                     }
                 }
+                true {
+                    # Check if the widget has an active horizontal scrollbar.
+                    switch -- $::ms::data($w,scrollx) {
+                        off { return "" }
+                        on  { set address [list $w.listbox] }
+                    }
+                }
+            }
+
+            # Check the args provided.
+            switch -- [llength $args] {
+                0   {
+                    # Synopsis:
+                    #
+                    # *window* **xview**
+
+                    # Execute the command.
+                    return [{*}$address xview]
+                }
+                1   {
+                    # Synopsis:
+                    #
+                    # *window* **xview** *index*
+                    set index $args
+
+                    try {
+                        {*}$address xview $index
+                    } on error { errortext errorcode } {
+                        ::ms::Error "$errortext" $caller_info
+                    } on ok {} {
+                        return ""
+                    }
+                }
+                2   {
+                    # Synopsis:
+                    #
+                    # *window* **xview** **moveto** *fraction*
+                    set option   [lindex $args 0]
+                    set fraction [lindex $args 1]
+
+                    # Check the 'option' provided.
+                    switch -- $option {
+                        moveto  {}
+                        default { ::ms::Error "Invalid option, '$option'." $caller_info }
+                    }
+
+                    # Check that the 'fraction' provided is a double.
+                    switch -- [string is double -strict $fraction] {
+                        0   { ::ms::Error "Invalid value, '$fraction'." $caller_info }
+                        1   {
+                            # Check that the 'fraction' provided is in the range [0,1.0].
+                            # Truncate if necessary.
+                            if { $fraction < 0 } {
+                                set fraction 0
+                            } elseif { $fraction > 1.0 } {
+                                set fraction 1.0
+                            }
+                        }
+                    }
+
+                    # Execute the command.
+                    {*}$address xview moveto $fraction
+
+                    return ""
+                }
+                3   {
+                    # Synopsis:
+                    #
+                    # *window* **xview** **scroll** *number* *what*
+                    set option [lindex $args 0]
+                    set number [lindex $args 1]
+                    set what   [lindex $args 2]
+
+                    # Check the 'option' provided.
+                    switch -- $option {
+                        scroll  {}
+                        default { ::ms::Error "Invalid option, '$option'." $caller_info }
+                    }
+
+                    # Check the 'number' provided.
+                    switch -- [string is integer -strict $number] {
+                        0   { ::ms::Error "Invalid value, '$number'." $caller_info }
+                    }
+
+                    # Check the 'what' provided.
+                    switch -- $what {
+                        units   -
+                        pages   {}
+                        default { ::ms::Error "Invalid value, '$what'." $caller_info }
+                    }
+
+                    # Execute the command.
+                    {*}$address xview scroll $number $what
+
+                    return ""
+                }
+                default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
         }
         yview {
@@ -4267,98 +5193,112 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
             # *window* **yview** **moveto** *fraction*
             # *window* **yview** **scroll** *number* *what*
 
-            # Check if the widget has an active vertical scrollbar.
-            switch -- $::ms::data($w,scrolly) {
-                on  {
-                    switch -- [llength $args] {
-                        0   {
-                            # Synopsis:
-                            #
-                            # *window* **yview**
-
-                            # Execute the command.
-                            return [interp invokehidden {} $w yview]
-                        }
-                        1   {
-                            # Synopsis:
-                            #
-                            # *window* **yview** *index*
-                            set index $args
-
-                            try {
-                                interp invokehidden {} $w yview $index
-                            } on error { errortext errorcode } {
-                                ::ms::Error "$errortext" $caller_info
-                            } on ok {} {
-                                return ""
-                            }
-                        }
-                        2   {
-                            # Synopsis:
-                            #
-                            # *window* **yview** **moveto** *fraction*
-                            set option   [lindex $args 0]
-                            set fraction [lindex $args 1]
-
-                            # Check the 'option' provided.
-                            switch -- $option {
-                                moveto  {}
-                                default { ::ms::Error "Invalid option, '$option'." $caller_info }
-                            }
-
-                            # Check that the 'fraction' provided is a double.
-                            switch -- [string is double -strict $fraction] {
-                                0   { ::ms::Error "Invalid value, '$fraction'." $caller_info }
-                                1   {
-                                    # Check that the 'fraction' provided is in the range [0,1.0].
-                                    # Truncate if necessary.
-                                    if { $fraction < 0 } {
-                                        set fraction 0
-                                    } elseif { $fraction > 1.0 } {
-                                        set fraction 1.0
-                                    }
-                                }
-                            }
-
-                            # Execute the command.
-                            interp invokehidden {} $w yview moveto $fraction
-
-                            return ""
-                        }
-                        3   {
-                            # Synopsis:
-                            #
-                            # *window* **yview** **scroll** *number* *what*
-                            set option [lindex $args 0]
-                            set number [lindex $args 1]
-                            set what   [lindex $args 2]
-
-                            # Check the 'option' provided.
-                            switch -- $option {
-                                scroll  {}
-                                default { ::ms::Error "Invalid option, '$option'." $caller_info }
-                            }
-
-                            # Check the 'number' provided.
-                            switch -- [string is integer -strict $number] {
-                                0   { ::ms::Error "Invalid value, '$number'." $caller_info }
-                            }
-
-                            # Check the 'what' provided.
-                            switch -- $what {
-                                units   -
-                                pages   {}
-                                default { ::ms::Error "Invalid value, '$what'." $caller_info }
-                            }
-
-                            # Execute the command.
-                            interp invokehidden {} $w yview scroll $number $what
-
-                            return ""
-                        }
-                        default { ::ms::Error "Invalid number of arguments." $caller_info }
+            # Check if the widget is scrollable or not.
+            switch -- $::ms::current($w,scrollable) {
+                false {
+                    # Check if the simple listbox is linked to a vertical scrollbar.
+                    switch -- $::ms::current($w,yscrollcommand) {
+                        ""      { return "" }
+                        default { set address [list interp invokehidden {} $w] }
                     }
                 }
+                true {
+                    # Check if the widget has an active vertical scrollbar.
+                    switch -- $::ms::data($w,scrolly) {
+                        off { return "" }
+                        on  { set address [list $w.listbox] }
+                    }
+                }
+            }
+
+            # Check the args provided.
+            switch -- [llength $args] {
+                0   {
+                    # Synopsis:
+                    #
+                    # *window* **yview**
+
+                    # Execute the command.
+                    return [{*}$address yview]
+                }
+                1   {
+                    # Synopsis:
+                    #
+                    # *window* **yview** *index*
+                    set index $args
+
+                    try {
+                        {*}$address yview $index
+                    } on error { errortext errorcode } {
+                        ::ms::Error "$errortext" $caller_info
+                    } on ok {} {
+                        return ""
+                    }
+                }
+                2   {
+                    # Synopsis:
+                    #
+                    # *window* **yview** **moveto** *fraction*
+                    set option   [lindex $args 0]
+                    set fraction [lindex $args 1]
+
+                    # Check the 'option' provided.
+                    switch -- $option {
+                        moveto  {}
+                        default { ::ms::Error "Invalid option, '$option'." $caller_info }
+                    }
+
+                    # Check that the 'fraction' provided is a double.
+                    switch -- [string is double -strict $fraction] {
+                        0   { ::ms::Error "Invalid value, '$fraction'." $caller_info }
+                        1   {
+                            # Check that the 'fraction' provided is in the range [0,1.0].
+                            # Truncate if necessary.
+                            if { $fraction < 0 } {
+                                set fraction 0
+                            } elseif { $fraction > 1.0 } {
+                                set fraction 1.0
+                            }
+                        }
+                    }
+
+                    # Execute the command.
+                    {*}$address yview moveto $fraction
+
+                    return ""
+                }
+                3   {
+                    # Synopsis:
+                    #
+                    # *window* **yview** **scroll** *number* *what*
+                    set option [lindex $args 0]
+                    set number [lindex $args 1]
+                    set what   [lindex $args 2]
+
+                    # Check the 'option' provided.
+                    switch -- $option {
+                        scroll  {}
+                        default { ::ms::Error "Invalid option, '$option'." $caller_info }
+                    }
+
+                    # Check the 'number' provided.
+                    switch -- [string is integer -strict $number] {
+                        0   { ::ms::Error "Invalid value, '$number'." $caller_info }
+                    }
+
+                    # Check the 'what' provided.
+                    switch -- $what {
+                        units   -
+                        pages   {}
+                        default { ::ms::Error "Invalid value, '$what'." $caller_info }
+                    }
+
+                    # Execute the command.
+                    {*}$address yview scroll $number $what
+
+                    return ""
+                }
+                default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
         }
         default { ::ms::Error "Invalid widget's option, '$cmd'." $caller_info }
@@ -4405,79 +5345,75 @@ proc ::ms::listbox::Style_Update { stylename caller_info } {
             normal   { set cursor $::ms::current($w,cursor) }
         }
 
-        # Check if the widget is scrollable or not.
-        switch -- $::ms::current($w,scrollable) {
-            false { set address [list interp invokehidden {} $w] }
-            true  { set address [list $w.listbox] }
-        }
-
-        # Recolor any index with the new default colors (background and foreground).
-        set index 0
-        while { $index < [{*}$address size] } {
-            {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                             -foreground $::ms::current($w,foreground);
-
-            incr index
-        }
-
-        # Recolor any previously selected indexes with the new selected colors (selectedbackground and selectedforeground).
-        set selected_indexes [{*}$address curselection]
-        foreach index $selected_indexes {
-            {*}$address selection set $index
-        }
-
-        # Check if there is a preselected index.
-        switch -- $::ms::data($w,preselected_index) {
-            ""      {}
-            default {
-                # Check if the preselected index is also a selected index.
-                if { $::ms::data($w,preselected_index) in $selected_indexes } {
-                    # Underline it.
-
-                    # Be sure that the active style is the one chosen by the developer.
-                    {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-                } else {
-                    # Recolor it with the new preselected colors (preselectedbackground and preselectedforeground).
-                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                                -foreground $::ms::current($w,preselectforeground);
-
-                    # Remove the active style.
-                    {*}$address configure -activestyle none
-                }
-            }
-        }
-
         #######################################
         ##                                   ##
         ##     UPDATE THE WIDGET'S STYLE     ##
         ##                                   ##
         #######################################
 
-        # Note: 'background', 'borderwidth', 'columns', 'cursor', 'disabledforeground', 'font', 'foreground',
-        #       'justify', 'preselectbackground', 'preselectforeground', 'relief', 'rows', 'selectbackground'
-        #       and 'selectforeground' are not allowed to change if the statespec changes.
+        # Note: 'borderwidth', 'columns', 'cursor', 'font', 'justify', 'relief' and 'rows'
+        #       are not allowed to change if the statespec changes.
+
+        # background
+        switch -- $::ms::managed_by($w,background) {
+            developer { set ::ms::data($w,background) $::ms::current($w,background) }
+            Tk        { set ::ms::data($w,background) [_ttk_style lookup $::ms::current($w,style) -background $::ms::data($w,statespec) $::ms::default($w,background)] }
+        }
 
         # bordercolor
         switch -- $::ms::managed_by($w,bordercolor) {
-            developer { set bordercolor $::ms::current($w,bordercolor) }
-            Tk        { set bordercolor [_ttk_style lookup $stylename -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+            developer { set ::ms::data($w,bordercolor) $::ms::current($w,bordercolor) }
+            Tk        { set ::ms::data($w,bordercolor) [_ttk_style lookup $::ms::current($w,style) -bordercolor $::ms::data($w,statespec) $::ms::default($w,bordercolor)] }
+        }
+
+        # foreground
+        switch -- $::ms::managed_by($w,foreground) {
+            developer { set ::ms::data($w,foreground) $::ms::current($w,foreground) }
+            Tk        { set ::ms::data($w,foreground) [_ttk_style lookup $::ms::current($w,style) -foreground $::ms::data($w,statespec) $::ms::default($w,foreground)] }
+        }
+
+        # preselectbackground
+        switch -- $::ms::managed_by($w,preselectbackground) {
+            developer { set ::ms::data($w,preselectbackground) $::ms::current($w,preselectbackground) }
+            Tk        { set ::ms::data($w,preselectbackground) [_ttk_style lookup $::ms::current($w,style) -preselectbackground $::ms::data($w,statespec) $::ms::default($w,preselectbackground)] }
+        }
+
+        # preselectforeground
+        switch -- $::ms::managed_by($w,preselectforeground) {
+            developer { set ::ms::data($w,preselectforeground) $::ms::current($w,preselectforeground) }
+            Tk        { set ::ms::data($w,preselectforeground) [_ttk_style lookup $::ms::current($w,style) -preselectforeground $::ms::data($w,statespec) $::ms::default($w,preselectforeground)] }
+        }
+
+        # selectbackground
+        switch -- $::ms::managed_by($w,selectbackground) {
+            developer { set ::ms::data($w,selectbackground) $::ms::current($w,selectbackground) }
+            Tk        { set ::ms::data($w,selectbackground) [_ttk_style lookup $::ms::current($w,style) -selectbackground $::ms::data($w,statespec) $::ms::default($w,selectbackground)] }
+        }
+
+        # selectborderwidth
+        switch -- $::ms::managed_by($w,selectborderwidth) {
+            developer { set ::ms::data($w,selectborderwidth) $::ms::current($w,selectborderwidth) }
+            Tk        { set ::ms::data($w,selectborderwidth) [_ttk_style lookup $::ms::current($w,style) -selectborderwidth $::ms::data($w,statespec) $::ms::default($w,selectborderwidth)] }
+        }
+
+        # selectforeground
+        switch -- $::ms::managed_by($w,selectforeground) {
+            developer { set ::ms::data($w,selectforeground) $::ms::current($w,selectforeground) }
+            Tk        { set ::ms::data($w,selectforeground) [_ttk_style lookup $::ms::current($w,style) -selectforeground $::ms::data($w,statespec) $::ms::default($w,selectforeground)] }
         }
 
         # Set the listbox options.
-        set listbox_options [list            -background $::ms::current($w,background) \
-                                                 -cursor $cursor \
-                                     -disabledforeground $::ms::current($w,disabledforeground) \
-                                                   -font $::ms::current($w,font) \
-                                             -foreground $::ms::current($w,foreground) \
-                                                 -height $::ms::current($w,rows) \
-                                                -justify $::ms::current($w,justify) \
-                                       -selectbackground $::ms::current($w,selectbackground) \
-                                      -selectborderwidth $::ms::current($w,selectborderwidth) \
-                                       -selectforeground $::ms::current($w,selectforeground) \
-                                                  -width $::ms::current($w,columns)];
+        set listbox_options [list         -background $::ms::data($w,background) \
+                                              -cursor $cursor \
+                                  -disabledforeground $::ms::data($w,foreground) \
+                                                -font $::ms::current($w,font) \
+                                          -foreground $::ms::data($w,foreground) \
+                                              -height $::ms::current($w,rows) \
+                                             -justify $::ms::current($w,justify) \
+                                    -selectbackground $::ms::data($w,selectbackground) \
+                                   -selectborderwidth $::ms::data($w,selectborderwidth) \
+                                    -selectforeground $::ms::data($w,selectforeground) \
+                                               -width $::ms::current($w,columns)];
 
         # Note: The '-bordercolor' option is not understanded by Tk listboxes, but is made available trough
         #       a carefull use of the '-borderwidth', '-highlightbackground', '-highlightcolor',
@@ -4489,15 +5425,15 @@ proc ::ms::listbox::Style_Update { stylename caller_info } {
             flat  -
             solid {
                 lappend listbox_options         -borderwidth 0 \
-                                        -highlightbackground $bordercolor \
-                                             -highlightcolor $bordercolor \
+                                        -highlightbackground $::ms::data($w,bordercolor) \
+                                             -highlightcolor $::ms::data($w,bordercolor) \
                                          -highlightthickness $::ms::current($w,borderwidth) \
                                                      -relief flat;
             }
             default {
                 lappend listbox_options         -borderwidth $::ms::current($w,borderwidth) \
-                                        -highlightbackground $::ms::current($w,background) \
-                                             -highlightcolor $::ms::current($w,background) \
+                                        -highlightbackground $::ms::data($w,background) \
+                                             -highlightcolor $::ms::data($w,background) \
                                          -highlightthickness 0 \
                                                      -relief $::ms::current($w,relief);
             }
@@ -4523,6 +5459,49 @@ proc ::ms::listbox::Style_Update { stylename caller_info } {
 
                 # Apply the changes.
                 interp invokehidden {} $w configure {*}$listbox_options
+
+                ##############################################
+                ##                                          ##
+                ##     RECOLOR EVERY INDEX IF NECESSARY     ##
+                ##                                          ##
+                ##############################################
+
+                # Check if the listbox have any items.
+                switch -- [llength $::ms::current($w,values)] {
+                    0       {}
+                    default {
+                        # Deselect every listbox index by coloring them with the 'not selected' colors.
+                        set index 0
+                        while { $index < [interp invokehidden {} $w size] } {
+                            interp invokehidden {} $w itemconfigure $index -background $::ms::data($w,background) \
+                                                                           -foreground $::ms::data($w,foreground);
+
+                            incr index
+                        }
+
+                        # Select any previously selected indexes by coloring them with the 'selected' colors.
+                        foreach index $::ms::data($w,selected_indexes) {
+                            interp invokehidden {} $w itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                           -foreground $::ms::data($w,selectforeground);
+                        }
+
+                        # Check if the 'preselected' index is also a selected index.
+                        if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+                            # Set the active style.
+                            interp invokehidden {} $w configure -activestyle $::ms::current($w,activestyle)
+
+                            # Activate the 'preselected' index.
+                            interp invokehidden {} $w activate $::ms::data($w,preselected_index)
+                        } else {
+                            # Color the 'preselected' index with the 'preselected' colors.
+                            interp invokehidden {} $w itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                                                      -foreground $::ms::data($w,preselectforeground);
+
+                            # Remove the active style.
+                            interp invokehidden {} $w configure -activestyle none
+                        }
+                    }
+                }
             }
             true {
                 ################################
@@ -4602,6 +5581,49 @@ proc ::ms::listbox::Style_Update { stylename caller_info } {
 
                 # Update the scrollbars.
                 ::ms::listbox::Scrollbar_Update $w
+
+                ##############################################
+                ##                                          ##
+                ##     RECOLOR EVERY INDEX IF NECESSARY     ##
+                ##                                          ##
+                ##############################################
+
+                # Check if the listbox have any items.
+                switch -- [llength $::ms::current($w,values)] {
+                    0       {}
+                    default {
+                        # Deselect every listbox index by coloring them with the 'not selected' colors.
+                        set index 0
+                        while { $index < [$w.listbox size] } {
+                            $w.listbox itemconfigure $index -background $::ms::data($w,background) \
+                                                            -foreground $::ms::data($w,foreground);
+
+                            incr index
+                        }
+
+                        # Select any previously selected indexes by coloring them with the 'selected' colors.
+                        foreach index $::ms::data($w,selected_indexes) {
+                            $w.listbox itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                            -foreground $::ms::data($w,selectforeground);
+                        }
+
+                        # Check if the 'preselected' index is also a selected index.
+                        if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+                            # Set the active style.
+                            $w.listbox configure -activestyle $::ms::current($w,activestyle)
+
+                            # Activate the 'preselected' index.
+                            $w.listbox activate $::ms::data($w,preselected_index)
+                        } else {
+                            # Color the 'preselected' index with the 'preselected' colors.
+                            $w.listbox itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                                       -foreground $::ms::data($w,preselectforeground);
+
+                            # Remove the active style.
+                            $w.listbox configure -activestyle none
+                        }
+                    }
+                }
             }
         }
     }
@@ -4615,435 +5637,9 @@ proc ::ms::listbox::Style_Update { stylename caller_info } {
 ##                                  ##
 ######################################
 
-## ArrowDown
-#
-# Moves the preselection down by one element.
-#
-# Note: This procedure was inspired by the listbox procedure 'ListboxUpDown'.
-#       The procedure have been slighty modified to work with mustang.
-#       All credits goes to the original author/s.
-#
-# Where:
-#
-# w   Should be the widget's real address involved.
-#
-# It doesn't return anything.
-proc ::ms::listbox::ArrowDown { w } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false { set address [list interp invokehidden {} $w] }
-        true  { set address [list $w.listbox] }
-    }
-
-    # Check if there is a preselected index.
-    set preselected_index $::ms::data($w,preselected_index)
-    switch -- $preselected_index {
-        ""  { set preselected_index 0 }
-    }
-
-    # Set the new preselect index.
-    set preselected_index [expr { $preselected_index+1 }]
-
-    # Check the scrollstopper ('disabled' or 'enabled').
-    set size [{*}$address size]
-    switch -- $::ms::scrollstopper {
-        disabled {
-            # If 'preselected_index' reaches its size, cycle trough.
-            if { $preselected_index == $size } {
-                set preselected_index 0
-            }
-        }
-        enabled {
-            # If 'preselected_index' reaches its size, stop the movement.
-            if { $preselected_index == $size } {
-                return ""
-            }
-        }
-    }
-
-    # Register the new preselected index.
-    set ::ms::data($w,preselected_index) $preselected_index
-
-    # Deselect any preselected index.
-    set index 0
-    while { $index < $size } {
-        {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                         -foreground $::ms::current($w,foreground);
-
-        incr index
-    }
-
-    # Check if the preselect index is also a selected index.
-    if { $::ms::data($w,preselected_index) in [{*}$address curselection] } {
-        # Underline it.
-
-        # Be sure that the active style is the one chosen by the developer.
-        {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-        # Activate the preselected index.
-        {*}$address activate $::ms::data($w,preselected_index)
-    } else {
-        # Recolor it with the new preselected colors (preselectedbackground and preselectedforeground).
-        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                    -foreground $::ms::current($w,preselectforeground);
-
-        # Remove the activestyle.
-        {*}$address configure -activestyle none
-    }
-
-    # Adjust the listbox viewport.
-    {*}$address see $::ms::data($w,preselected_index)
-
-    return ""
-}
-
-## ArrowUp
-#
-# Moves the preselection up by one element.
-#
-# Note: This procedure was inspired by the listbox procedure 'ListboxUpDown'.
-#       The procedure have been slighty modified to work with mustang.
-#       All credits goes to the original author/s.
-#
-# Where:
-#
-# w   Should be the widget's real address involved.
-#
-# It doesn't return anything.
-proc ::ms::listbox::ArrowUp { w } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false { set address [list interp invokehidden {} $w] }
-        true  { set address [list $w.listbox] }
-    }
-
-    # Check if there is a preselected index.
-    set preselected_index $::ms::data($w,preselected_index)
-    switch -- $preselected_index {
-        ""  { set preselected_index 0 }
-    }
-
-    # Set the new preselect index.
-    set preselected_index [expr { $preselected_index-1 }]
-
-    # Check the scrollstopper ('disabled' or 'enabled').
-    set size [{*}$address size]
-    switch -- $::ms::scrollstopper {
-        disabled {
-            # If 'preselected_index' reaches -1, cycle trough.
-            if { $preselected_index < 0 } {
-                set preselected_index [expr { $size-1 }]
-            }
-        }
-        enabled {
-            # If 'preselected_index' reaches -1, stop the movement.
-            if { $preselected_index < 0 } {
-                return ""
-            }
-        }
-    }
-
-    # Register the new preselected index.
-    set ::ms::data($w,preselected_index) $preselected_index
-
-    # Deselect any preselected index.
-    set index 0
-    while { $index < $size } {
-        {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                         -foreground $::ms::current($w,foreground);
-
-        incr index
-    }
-
-    # Check if the preselect index is also a selected index.
-    if { $::ms::data($w,preselected_index) in [{*}$address curselection] } {
-        # Underline it.
-
-        # Be sure that the active style is the one chosen by the developer.
-        {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-        # Activate the preselected index.
-        {*}$address activate $::ms::data($w,preselected_index)
-    } else {
-        # Recolor it with the new preselected colors (preselectedbackground and preselectedforeground).
-        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                    -foreground $::ms::current($w,preselectforeground);
-
-        # Remove the activestyle.
-        {*}$address configure -activestyle none
-    }
-
-    # Adjust the listbox viewport.
-    {*}$address see $::ms::data($w,preselected_index)
-
-    return ""
-}
-
-# B1_Motion
-#
-# Manage the **B1-Motion** event on the widget.
-# It moves or extends the current selection, if the widget's selection mode is **browse** or **extended**.
-# It does nothing if the selection mode is **single** or **multiple**.
-#
-# Where:
-#
-# w      Should be the widget's real address involved.
-#
-# x, y   Should be the (x,y) mouse pointer relative coordinates at the time of the event.
-#        These values should be provided by the **ButtonPress-1** event.
-#
-# It doesn't return anything.
-proc ::ms::listbox::B1_Motion { w x y } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is focussable or not.
-    switch -- [::ms::Is_Focussable $w] {
-        0   { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false { set address [list interp invokehidden {} $w] }
-        true  { set address [list $w.listbox] }
-    }
-
-    # Set the closest index near the mouse pointer coordinates where the 'ButtonPress' happened.
-    set index [{*}$address index @$x,$y]
-
-    if { $index == $::tk::Priv(listboxPrev) } {
-        return ""
-    } else {
-        # Set the preselected index as 'index'.
-        set ::ms::data($w,preselected_index) $index
-    }
-
-    # Check the selection mode.
-    switch -- $::ms::current($w,selectmode) {
-        browse {
-            # Select the preselected index.
-            {*}$address selection clear 0 end
-            {*}$address selection set $::ms::data($w,preselected_index)
-
-            # Activate the preselected index.
-            {*}$address activate $::ms::data($w,preselected_index)
-
-            set ::tk::Priv(listboxPrev) $::ms::data($w,preselected_index)
-
-            # Fire up the selection event.
-            ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
-        }
-        extended {
-            set index $::tk::Priv(listboxPrev)
-            if { $index < 0 } {
-                set index $::ms::data($w,preselected_index)
-                {*}$address selection set $::ms::data($w,preselected_index)
-            }
-
-            # Get the current anchor index.
-            set anchor [{*}$address index anchor]
-
-            # Check if the current selection includes the anchor index.
-            switch -- [{*}$address selection includes anchor] {
-                0   {
-                    {*}$address selection clear $index $::ms::data($w,preselected_index)
-                    {*}$address selection clear anchor $::ms::data($w,preselected_index)
-                }
-                1   {
-                    {*}$address selection clear $index $::ms::data($w,preselected_index)
-                    {*}$address selection set anchor $::ms::data($w,preselected_index)
-                }
-            }
-
-            switch -- [info exists ::tk::Priv(listboxSelection)] {
-                0   { set ::tk::Priv(listboxSelection) [{*}$address curselection] }
-            }
-
-            while { ($index < $::ms::data($w,preselected_index)) && ($index < $anchor) } {
-                if { $index in $::tk::Priv(listboxSelection) } {
-                    {*}$address selection set $index
-                }
-                incr index
-            }
-
-            while { ($index > $::ms::data($w,preselected_index)) && ($index > $anchor) } {
-                if { $index in $::tk::Priv(listboxSelection) } {
-                    {*}$address selection set $index
-                }
-                incr index -1
-            }
-
-            set ::tk::Priv(listboxPrev) $::ms::data($w,preselected_index)
-
-            # Fire up the selection event.
-            ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
-        }
-    }
-
-    return ""
-}
-
-## Begin_Select
-#
-# Manage the **ButtonPress-1** event on the widget.
-# It begins the process of making a selection in the widget.
-# Its exact behavior depends on the selection mode currently in effect for the widget.
-#
-# Where:
-#
-# w      Should be the widget's real address involved.
-#
-# x, y   Should be the (x,y) mouse pointer relative coordinates at the time of the event.
-#        These values should be provided by the **ButtonPress-1** event.
-#
-# It doesn't return anything.
-proc ::ms::listbox::Begin_Select { w x y } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is focussable or not.
-    switch -- [::ms::Is_Focussable $w] {
-        0   { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false { set address [list interp invokehidden {} $w] }
-        true  { set address [list $w.listbox] }
-    }
-
-    # Set the preselected index as the closest index near the mouse pointer coordinates where the 'ButtonPress' happened.
-    set ::ms::data($w,preselected_index) [{*}$address index @$x,$y]
-
-    # Check the 'selectmode'.
-    switch -- $::ms::current($w,selectmode) {
-        browse -
-        single {
-            # Check if the current preselected index is included in the current selection.
-            switch -- [{*}$address selection includes $::ms::data($w,preselected_index)] {
-                0   {
-                    # Select the preselected index.
-                    {*}$address selection clear 0 end
-                    {*}$address selection set $::ms::data($w,preselected_index)
-
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-
-                    set ::tk::Priv(listboxPrev)      $::ms::data($w,preselected_index)
-                    set ::tk::Priv(listboxSelection) {}
-                }
-            }
-        }
-        extended {
-            # Register if the current selection includes the preselected index or not.
-            set includes [{*}$address selection includes $::ms::data($w,preselected_index)]
-
-            # Clear the current selection, if any.
-            {*}$address selection clear 0 end
-
-            # Check if the current preselected index is included in the current selection.
-            switch -- $includes {
-                0   {
-                    # Select the preselected index.
-                    {*}$address selection set $::ms::data($w,preselected_index)
-                    {*}$address selection anchor $::ms::data($w,preselected_index)
-
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-
-                    set ::tk::Priv(listboxPrev)      $::ms::data($w,preselected_index)
-                    set ::tk::Priv(listboxSelection) {}
-                }
-                1   {
-                    # Unselect the preselected index.
-                    {*}$address selection clear $::ms::data($w,preselected_index)
-
-                    # Preselect the preselected index.
-                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                                -foreground $::ms::current($w,preselectforeground);
-                }
-            }
-        }
-        multiple {
-            # Check if the current preselected index is included in the current selection.
-            switch -- [{*}$address selection includes $::ms::data($w,preselected_index)] {
-                0   {
-                    # Select the preselected index.
-                    {*}$address selection set $::ms::data($w,preselected_index)
-
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-                }
-                1   {
-                    # Unselect the preselected index.
-                    {*}$address selection clear $::ms::data($w,preselected_index)
-
-                    # Preselect the preselected index.
-                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                                -foreground $::ms::current($w,preselectforeground);
-                }
-            }
-        }
-    }
-
-    # Fire up the selection event.
-    ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
-
-    # Check if the widget is already focussed.
-    switch -- [::ms::listbox::Pathname_Cmd $w instate [list focus]] {
-        0   {
-            # Focus the widget.
-            _focus -force $::ms::addr($w,widget)
-
-            # Change the widget's dynamic state to 'pressed focus'.
-            ::ms::listbox::Pathname_Cmd $w state [list pressed focus]
-        }
-        1   {
-            # Change the widget's dynamic state to 'pressed'.
-            ::ms::listbox::Pathname_Cmd $w state [list pressed]
-        }
-    }
-
-    return ""
-}
-
 ## Destroy
 #
-# Manage the **Destroy** event on the widget.
+# Manage the **Destroy** event on a listbox widget.
 #
 # Where:
 #
@@ -5160,7 +5756,6 @@ proc ::ms::listbox::Destroy { w } {
                          ::ms::current($w,class) \
                          ::ms::current($w,columns) \
                          ::ms::current($w,cursor) \
-                         ::ms::current($w,disabledforeground) \
                          ::ms::current($w,exportselection) \
                          ::ms::current($w,font) \
                          ::ms::current($w,foreground) \
@@ -5172,7 +5767,6 @@ proc ::ms::listbox::Destroy { w } {
                          ::ms::current($w,selectborderwidth) \
                          ::ms::current($w,selectforeground) \
                          ::ms::current($w,selectmode) \
-                         ::ms::current($w,setgrid) \
                          ::ms::current($w,shellbackground) \
                          ::ms::current($w,state) \
                          ::ms::current($w,style) \
@@ -5185,6 +5779,7 @@ proc ::ms::listbox::Destroy { w } {
                          ::ms::data($w,preselected_index) \
                          ::ms::data($w,scrollx) \
                          ::ms::data($w,scrolly) \
+                         ::ms::data($w,selected_indexes) \
                          ::ms::data($w,statespec) \
                          ::ms::data($w,token);
 
@@ -5195,7 +5790,6 @@ proc ::ms::listbox::Destroy { w } {
                          ::ms::default($w,class) \
                          ::ms::default($w,columns) \
                          ::ms::default($w,cursor) \
-                         ::ms::default($w,disabledforeground) \
                          ::ms::default($w,exportselection) \
                          ::ms::default($w,font) \
                          ::ms::default($w,foreground) \
@@ -5207,7 +5801,6 @@ proc ::ms::listbox::Destroy { w } {
                          ::ms::default($w,selectborderwidth) \
                          ::ms::default($w,selectforeground) \
                          ::ms::default($w,selectmode) \
-                         ::ms::default($w,setgrid) \
                          ::ms::default($w,shellbackground) \
                          ::ms::default($w,state) \
                          ::ms::default($w,style) \
@@ -5221,7 +5814,6 @@ proc ::ms::listbox::Destroy { w } {
                          ::ms::managed_by($w,borderwidth) \
                          ::ms::managed_by($w,columns) \
                          ::ms::managed_by($w,cursor) \
-                         ::ms::managed_by($w,disabledforeground) \
                          ::ms::managed_by($w,font) \
                          ::ms::managed_by($w,foreground) \
                          ::ms::managed_by($w,justify) \
@@ -5237,29 +5829,80 @@ proc ::ms::listbox::Destroy { w } {
     return ""
 }
 
-## End
+## FocusIn
 #
-# Select the last item of the list.
-#
-# Note: This procedure was inspired by the listbox binding <Control-End>.
-#       The procedure have been slighty modified to work with mustang.
-#       All credits goes to the original author/s.
+# Manage the **FocusIn** event on a listbox widget.
 #
 # Where:
 #
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::End { w } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
+proc ::ms::listbox::FocusIn { w } {
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    # Change the widget's dynamic state to 'focus'.
+    ::ms::listbox::Pathname_Cmd $w state [list focus]
+
+    return ""
+}
+
+## FocusOut
+#
+# Manage the **FocusOut** event on a listbox widget.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::FocusOut { w } {
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
     }
+
+    # Set the new 'preselected' index as the last selected one.
+    set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+
+    # Change the widget state to '!focus'.
+    ::ms::listbox::Pathname_Cmd $w state [list !focus]
+
+    # If the 'preselected' index is not selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        # Deselect the 'preselected' index by coloring it with the 'not selected' colors.
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+
+        # Set the new 'preselected' index as the last selected one.
+        set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+    }
+
+    # Remove the active style.
+    {*}$address configure -activestyle none
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## Leave
+#
+# Manage the **Leave** event on a listbox widget.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Leave { w } {
+    # Change the widget's dynamic state to '!hover'.
+    ::ms::listbox::Pathname_Cmd $w state [list !hover]
 
     # Check if the widget is scrollable or not.
     switch -- $::ms::current($w,scrollable) {
@@ -5267,56 +5910,42 @@ proc ::ms::listbox::End { w } {
         true  { set address [list $w.listbox] }
     }
 
-    # Select the last index of the listbox.
-    {*}$address selection clear 0 end
-    {*}$address selection set end
+    # If the 'preselected' index is not a selected index, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
 
-    # Set the selection anchor to the last index.
-    {*}$address selection anchor end
+        # Set the new 'preselected' index as the last selected one.
+        set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+    }
 
-    # Activate the preselected index.
-    {*}$address activate end
-
-    # Adjust the listbox viewport.
-    {*}$address see end
-
-    # Register the new preselected index.
-    set ::ms::data($w,preselected_index) [{*}$address index active]
-
-    # Be sure that the active style is the one chosen by the developer.
-    {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-    # Fire up the selection event.
-    ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
+    # Remove the active style.
+    {*}$address configure -activestyle none
 
     return ""
 }
 
-## Extend
+## Motion
 #
-# Moves the location cursor up or down by one element, and extends the selection to that point.
-#
-# Note: This procedure was inspired by the listbox procedure 'ListboxExtendUpDown'.
-#       The procedure have been slighty modified to work with mustang.
-#       All credits goes to the original author/s.
+# Manage the **Motion** event on a listbox widget by graphically preselecting the item under the mouse pointer.
 #
 # Where:
 #
-# w        Should be the widget's real address involved.
+# w      Should be the widget's real address involved.
 #
-# amount   Should be an integer that specifies the amount of the movement (in rows).
-#          Generally **+1** to move down one item, **-1** to move up one item.
+# x, y   Should be the (x,y) mouse pointer relative coordinates at the time of the event.
+#        These values should be provided by the **%x** and **%y** binding options of the **Motion** event.
 #
 # It doesn't return anything.
-proc ::ms::listbox::Extend { w amount } {
+proc ::ms::listbox::Motion { w x y } {
     # Check the widget's physical state.
     switch -- $::ms::current($w,state) {
         disabled { return "" }
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
     # Check if the widget is focussable or not.
@@ -5330,104 +5959,69 @@ proc ::ms::listbox::Extend { w amount } {
         true  { set address [list $w.listbox] }
     }
 
-    # Check the listbox selectmode.
-    switch -- $::ms::current($w,selectmode) {
-        extended {
-            # Get the listbox item size.
-            set size [{*}$address size]
+    # Check if the current 'preselected' index is not a selected index.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        # Deselect the current 'preselected' index by coloring it with the 'not selected' colors.
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
 
-            # Check if there is a preselected index.
-            switch -- $::ms::data($w,preselected_index) {
-                ""  { set ::ms::data($w,preselected_index) 0 }
-            }
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) [{*}$address index @$x,$y]
 
-            # Deselect any preselected index.
-            set index 0
-            while { $index < $size } {
-                {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                                 -foreground $::ms::current($w,foreground);
+    # Check if the 'preselected' index is not among the selected indexes.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        # Color the 'preselected' index with the 'preselected' colors.
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                    -foreground $::ms::data($w,preselectforeground);
 
-                incr index
-            }
+        # Remove the 'preselected' index active style.
+        {*}$address configure -activestyle none
+    } else {
+        # Set the 'preselected' index active style.
+        {*}$address configure -activestyle $::ms::current($w,activestyle)
 
-            # Check if there is a selection already.
-            switch -- [{*}$address curselection] {
-                ""  {
-                    # No selection.
+        # Activate the 'preselected' index.
+        {*}$address activate $::ms::data($w,preselected_index)
+    }
 
-                    # Select the current preselected index.
-                    {*}$address selection set    $::ms::data($w,preselected_index)
-                    {*}$address selection anchor $::ms::data($w,preselected_index)
-
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-                }
-                default {
-                    # Move the preselected index by amount.
-                    set ::ms::data($w,preselected_index) [expr { $::ms::data($w,preselected_index)+$amount }]
-
-                    # Check that the preselected index didn't go out of its bounds.
-                    set limit [expr { $size-1 }]
-                    if { $::ms::data($w,preselected_index) < 0 } {
-                        set ::ms::data($w,preselected_index) 0
-                    } elseif { $::ms::data($w,preselected_index) > $limit } {
-                        set ::ms::data($w,preselected_index) $limit
-                    }
-
-                    # Be sure that the active style is the one chosen by the developer.
-                    {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-
-                    # Adjust the listbox viewport.
-                    {*}$address see $::ms::data($w,preselected_index)
-
-                    # Call the 'ListboxMotion' procedure.
-                    ::tk::ListboxMotion $::ms::addr($w,widget) $::ms::data($w,preselected_index)
-
-                    # Bug correction.
-                    # Sometimes when deselecting items comes a point when the are only 2 items selected.
-                    # If these items are the first and second row (with the first one being the anchored one), further
-                    # deselection won't do anything except moving the cursor location.
-                    # The correct way is to always deselect every row that is not the anchored one everytime the 'anchor'
-                    # and the 'active' index refers to the same row.
-                    if { [{*}$address index anchor] == [{*}$address index active] } {
-                        {*}$address selection clear 0 end
-                        {*}$address selection set   anchor anchor
-                    }
-                }
-            }
-        }
+    # Check if the widget is already in the hover state.
+    switch -- [::ms::listbox::Pathname_Cmd $w instate [list hover]] {
+        0   { ::ms::listbox::Pathname_Cmd $w state [list hover] }
     }
 
     return ""
 }
 
-## Extend_Home_End
+##################################
+##                              ##
+##     KEYBOARD NAVIGATIONS     ##
+##                              ##
+##################################
+
+## ArrowUp
 #
-# Moves the location cursor to the begin or end of the elements, and extends the selection to that point.
+# Manage the **ArrowUp** key event on a listbox widget that have the focus by moving
+# the preselected index up by one element of the listbox.
 #
-# Note: This procedure was inspired by the listbox procedure 'ListboxExtendUpDown'.
+# Note: This procedure was inspired by the listbox procedure 'ListboxUpDown'.
 #       The procedure have been slighty modified to work with mustang.
 #       All credits goes to the original author/s.
 #
 # Where:
 #
-# w     Should be the widget's real address involved.
-#
-# key   Should be a string that specifies the key pressed ('home' or 'end').
+# w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::Extend_Home_End { w key } {
+proc ::ms::listbox::ArrowUp { w } {
     # Check the widget's physical state.
     switch -- $::ms::current($w,state) {
         disabled { return "" }
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
     # Check if the widget is scrollable or not.
@@ -5436,88 +6030,255 @@ proc ::ms::listbox::Extend_Home_End { w key } {
         true  { set address [list $w.listbox] }
     }
 
-    # Check the listbox selectmode.
-    switch -- $::ms::current($w,selectmode) {
-        extended {
-            # Check if there is a preselected index.
-            switch -- $::ms::data($w,preselected_index) {
-                ""  { set ::ms::data($w,preselected_index) 0 }
+    # Set the previous index in relation to the current 'preselected' index.
+    set previous [expr { $::ms::data($w,preselected_index)-1 }]
+
+    # Check the scrollstopper ('disabled' or 'enabled').
+    set size [{*}$address size]
+    switch -- $::ms::scrollstopper {
+        disabled {
+            # If the previous index reaches '-1', cycle trough.
+            if { $previous < 0 } {
+                set previous [expr { $size-1 }]
             }
-
-            # Check if there is a selection already.
-            switch -- [{*}$address curselection] {
-                ""  { return "" }
+        }
+        enabled {
+            # If the previous index reaches '-1', stop the movement.
+            if { $previous < 0 } {
+                return ""
             }
-
-            # Clear the selection.
-            {*}$address selection clear 0 end
-
-            # Do the selection.
-            switch -- $key {
-                home {
-                    # Select from the first index till the preselected index.
-                    {*}$address selection set 0 $::ms::data($w,preselected_index)
-                }
-                default {
-                    # Select from the preselected index till the last index.
-                    {*}$address selection set $::ms::data($w,preselected_index) [{*}$address index end]
-                }
-            }
-
-            # Be sure that the active style is the one chosen by the developer.
-            {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-            # Adjust the listbox viewport.
-            {*}$address see $::ms::data($w,preselected_index)
         }
     }
 
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
+
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) $previous
+
+    # Check if the 'preselected' index is also a selected index.
+    if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+        # Set the active style.
+        {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+        # Activate the 'preselected' index.
+        {*}$address activate $::ms::data($w,preselected_index)
+    } else {
+        # Color the 'preselected' index with the 'preselected' colors.
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                    -foreground $::ms::data($w,preselectforeground);
+
+        # Remove the active style.
+        {*}$address configure -activestyle none
+    }
+
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
     return ""
 }
 
-## FocusIn
+## ArrowDown
 #
-# Manage the <FocusIn> event on the widget.
+# Manage the **ArrowDown** key event on a listbox widget that have the focus by moving
+# the preselected index down by one element of the listbox.
+#
+# Note: This procedure was inspired by the listbox procedure 'ListboxUpDown'.
+#       The procedure have been slighty modified to work with mustang.
+#       All credits goes to the original author/s.
 #
 # Where:
 #
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::FocusIn { w } {
+proc ::ms::listbox::ArrowDown { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
-    # Change the widget's dynamic state to 'focus'.
-    ::ms::listbox::Pathname_Cmd $w state [list focus]
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # Set the next index in relation to the current 'preselected' index.
+    set next [expr { $::ms::data($w,preselected_index)+1 }]
+
+    # Check the scrollstopper ('disabled' or 'enabled').
+    set size [{*}$address size]
+    switch -- $::ms::scrollstopper {
+        disabled {
+            # If the next index reaches the listbox size, cycle trough.
+            if { $next == $size } {
+                set next 0
+            }
+        }
+        enabled {
+            # If the next index reaches the listbox size, stop the movement.
+            if { $next == $size } {
+                return ""
+            }
+        }
+    }
+
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
+
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) $next
+
+    # Check if the 'preselected' index is also a selected index or not.
+    if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+        # Set the active style.
+        {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+        # Activate the 'preselected' index.
+        {*}$address activate $::ms::data($w,preselected_index)
+    } else {
+        # Color the 'preselected' index with the 'preselected' colors.
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                    -foreground $::ms::data($w,preselectforeground);
+
+        # Remove the active style.
+        {*}$address configure -activestyle none
+    }
+
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
 
     return ""
 }
 
-## FocusOut
+## ArrowLeft
 #
-# Manage the <FocusOut> event on the widget.
+# Manage the **ArrowLeft** key event on a listbox widget that have the focus.
+# If the widget is scrollable and it's horizontal scrollbar is active, it scrolls the listbox
+# horizontally by one unit towards the left.
+#
+# If the widget is not scrollable but an horizontal scrollbar was attached to it by the developer,
+# it scrolls the listbox horizontally by one unit towards the left.
+#
+# Otherwise, it search for the innermost scrollable parent with an active horizontal scrollbar
+# and scrolls that scrollbar by one unit towards the left. If no parents are found that meets
+# the requirements, nothing will happen.
 #
 # Where:
 #
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::FocusOut { w } {
-    # If '$::ms::current($w,cmenu)' exists (meaning it's open), do not loose the focus (graphically).
-    switch -- [_winfo exists $::ms::current($w,cmenu)] {
-        0   { ::ms::listbox::Pathname_Cmd $w state [list !focus] }
-        1   { ::ms::listbox::Pathname_Cmd $w state [list  focus] }
+proc ::ms::listbox::ArrowLeft { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
     }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false {
+            # Check if the simple listbox is linked to an horizontal scrollbar.
+            switch -- $::ms::current($w,xscrollcommand) {
+                ""      { ::ms::Scroll_Parent_X $w -1 units }
+                default { interp invokehidden {} $w xview scroll -1 units }
+            }
+        }
+        true {
+            # Check if the widget's horizontal scrollbar is active or not.
+            switch -- $::ms::data($w,scrollx) {
+                off { ::ms::Scroll_Parent_X $w -1 units }
+                on  { $w.listbox xview scroll  -1 units }
+            }
+        }
+    }
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## ArrowRight
+#
+# Manage the **ArrowRight** key event on a listbox widget that have the focus.
+# If the widget is scrollable and it's horizontal scrollbar is active, it scrolls the listbox
+# horizontally by one unit towards the right.
+#
+# If the widget is not scrollable but an horizontal scrollbar was attached to it by the developer,
+# it scrolls the listbox horizontally by one unit towards the right.
+#
+# Otherwise, it search for the innermost scrollable parent with an active horizontal scrollbar
+# and scrolls that scrollbar by one unit towards the right. If no parents are found that meets
+# the requirements, nothing will happen.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::ArrowRight { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false {
+            # Check if the simple listbox is linked to an horizontal scrollbar.
+            switch -- $::ms::current($w,xscrollcommand) {
+                ""      { ::ms::Scroll_Parent_X $w +1 units }
+                default { interp invokehidden {} $w xview scroll +1 units }
+            }
+        }
+        true {
+            # Check if the widget's horizontal scrollbar is active or not.
+            switch -- $::ms::data($w,scrollx) {
+                off { ::ms::Scroll_Parent_X $w +1 units }
+                on  { $w.listbox xview scroll  +1 units }
+            }
+        }
+    }
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
 
     return ""
 }
 
 ## Home
 #
-# Select the first item of the list.
+# Manage the **Home** key event on a listbox widget that have the focus by moving
+# the preselected index to the very first item of the listbox.
 #
 # Note: This procedure was inspired by the listbox binding <Control-Home>.
 #       The procedure have been slighty modified to work with mustang.
@@ -5535,128 +6296,7 @@ proc ::ms::listbox::Home { w } {
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false { set address [list interp invokehidden {} $w] }
-        true  { set address [list $w.listbox] }
-    }
-
-    # Select the first index of the listbox.
-    {*}$address selection clear 0 end
-    {*}$address selection set 0
-
-    # Set the selection anchor to the first item.
-    {*}$address selection anchor 0
-
-    # Activate the preselected index.
-    {*}$address activate 0
-
-    # Adjust the listbox viewport.
-    {*}$address see 0
-
-    # Register the new preselected index.
-    set ::ms::data($w,preselected_index) 0
-
-    # Be sure that the active style is the one chosen by the developer.
-    {*}$address configure -activestyle $::ms::current($w,activestyle)
-
-    # Fire up the selection event.
-    ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
-
-    return ""
-}
-
-## Hover
-#
-# Manage the **Enter** and **Leave** event on the widget.
-#
-# Where:
-#
-# w      Should be the widget's real address involved.
-#
-# X, Y   Should be the mouse pointer (X,Y) root coordinates.
-#        These value are provided directly by the **Enter** or **Leave** event.
-#
-# It doesn't return anything.
-proc ::ms::listbox::Hover { w X Y } {
-    # Get the dimensions of the widget that acts as a border object.# Get the border object dimensions.
-    set height [_winfo height $::ms::addr($w,border)]
-    set width  [_winfo width  $::ms::addr($w,border)]
-
-    # Get the north-west (nw) root coordinates of the widget that acts as a border object.# Get the border object north-west (nw) root coordinates.
-    set X_nw [_winfo rootx $::ms::addr($w,border)]
-    set Y_nw [_winfo rooty $::ms::addr($w,border)]
-
-    # Get the widget south-east (se) root coordinates of the widget that acts as a border object.# Get the address south-east (se) root coordinates.
-    set X_se [expr { $X_nw+$width }]
-    set Y_se [expr { $Y_nw+$height }]
-
-    # Check if the mouse pointer coordinates are inside or outside the widget acting as a border object.
-    if { ($X <= $X_nw) || ($X >= $X_se) || ($Y <= $Y_nw) || ($Y >= $Y_se) } {
-        # The mouse cursor is outside the widget acting as a border object.
-
-        # Change the widget's dynamic state to '!hover'.
-        ::ms::listbox::Pathname_Cmd $w state [list !hover]
-
-        # Check if there are items associated to the listbox.
-        switch -- $::ms::current($w,values) {
-            ""      {}
-            default {
-                # Check if the widget is scrollable or not.
-                switch -- $::ms::current($w,scrollable) {
-                    false { set address [list interp invokehidden {} $w] }
-                    true  { set address [list $w.listbox] }
-                }
-
-                # Recolor any index with the default colors (background and foreground).
-                set index 0
-                while { $index < [{*}$address size] } {
-                    {*}$address itemconfigure $index -background $::ms::current($w,background) \
-                                                     -foreground $::ms::current($w,foreground);
-
-                    incr index
-                }
-            }
-        }
-    } else {
-        # The mouse cursor is inside the widget acting as a border object.
-
-        # Change the widget's dynamic state to 'hover'.
-        ::ms::listbox::Pathname_Cmd $w state [list hover]
-    }
-
-    return ""
-}
-
-## Motion
-#
-# Manage the **Motion** event on the widget by graphically preselecting the item under the mouse pointer.
-#
-# Where:
-#
-# w      Should be the widget's real address involved.
-#
-# x, y   Should be the (x,y) mouse pointer relative coordinates at the time of the event.
-#        These values should be provided by the **Motion** event.
-#
-# It doesn't return anything.
-proc ::ms::listbox::Motion { w x y } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is focussable or not.
-    switch -- [::ms::Is_Focussable $w] {
+    switch -- [llength $::ms::current($w,values)] {
         0   { return "" }
     }
 
@@ -5666,205 +6306,115 @@ proc ::ms::listbox::Motion { w x y } {
         true  { set address [list $w.listbox] }
     }
 
-    # Check if there is a preselected index.
-    switch -- $::ms::data($w,preselected_index) {
-        ""      {}
-        default {
-            # Deselect the current preselected index.
-            {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,background) \
-                                                                        -foreground $::ms::current($w,foreground);
-        }
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
     }
 
-    # Set the new preselect index.
-    set ::ms::data($w,preselected_index) [{*}$address index @$x,$y]
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) 0
 
-    # Check if the preselect index is not among the selected indexes.
-    if { $::ms::data($w,preselected_index) ni [{*}$address curselection] } {
-        # Preselect the current preselected index.
-        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                    -foreground $::ms::current($w,preselectforeground);
+    # If the 'preselected' index is not a selected index, color it with the 'preselected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                    -foreground $::ms::data($w,preselectforeground);
 
-        # Remove the activestyle.
+        # Remove the active style.
         {*}$address configure -activestyle none
     } else {
-        # Be sure that the active style is the one chosen by the developer.
+        # Set the active style.
         {*}$address configure -activestyle $::ms::current($w,activestyle)
 
-        # Activate the preselected index.
+        # Activate the 'preselected' index.
         {*}$address activate $::ms::data($w,preselected_index)
     }
 
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
     return ""
 }
 
-## Next_Char
+## End
 #
-# Scroll the listbox horizontally by one unit towards the right.
+# Manage the **End** key event on a listbox widget that have the focus by moving
+# the preselected index to the very last item of the listbox.
+#
+# Note: This procedure was inspired by the listbox binding <Control-End>.
+#       The procedure have been slighty modified to work with mustang.
+#       All credits goes to the original author/s.
 #
 # Where:
 #
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::Next_Char { w } {
+proc ::ms::listbox::End { w } {
     # Check the widget's physical state.
     switch -- $::ms::current($w,state) {
         disabled { return "" }
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
     # Check if the widget is scrollable or not.
     switch -- $::ms::current($w,scrollable) {
-        false {
-            # Check if the simple listbox is linked to an horizontal scrollbar.
-            switch -- $::current($w,xscrollcommand) {
-                ""      { ::ms::Scroll_Parent_X $w +1 units }
-                default { interp invokehidden {} $w xview scroll +1 units }
-            }
-        }
-        true  {
-            # Check if the widget's horizontal scrollbar is active or not.
-            switch -- $::ms::data($w,scrollx) {
-                off { ::ms::Scroll_Parent_X $w +1 units }
-                on  { $w.listbox xview scroll +1 units }
-            }
-        }
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
     }
 
-    return ""
-}
-
-## PageDown
-#
-# Scroll the listbox horizontally by one page towards the bottom.
-#
-# Where:
-#
-# w   Should be the widget's real address involved.
-#
-# It doesn't return anything.
-proc ::ms::listbox::PageDown { w } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
     }
 
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) [expr { [{*}$address size]-1 }]
+
+    # If the 'preselected' index is not a selected index, color it with the 'preselected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                    -foreground $::ms::data($w,preselectforeground);
+
+        # Remove the active style.
+        {*}$address configure -activestyle none
+    } else {
+        # Set the active style.
+        {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+        # Activate the 'preselected' index.
+        {*}$address activate $::ms::data($w,preselected_index)
     }
 
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false {
-            # Check if the simple listbox is linked to a vertical scrollbar.
-            switch -- $::current($w,yscrollcommand) {
-                ""      { ::ms::Scroll_Parent_Y $w +1 pages }
-                default { interp invokehidden {} $w yview scroll +1 pages }
-            }
-        }
-        true  {
-            # Check if the widget's vertical scrollbar is active or not.
-            switch -- $::ms::data($w,scrolly) {
-                off { ::ms::Scroll_Parent_Y $w +1 pages }
-                on  { $w.listbox yview scroll +1 pages }
-            }
-        }
-    }
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
 
-    return ""
-}
-
-## PageLeft
-#
-# Scroll the listbox horizontally by one page towards the left.
-#
-# Where:
-#
-# w   Should be the widget's real address involved.
-#
-# It doesn't return anything.
-proc ::ms::listbox::PageLeft { w } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false {
-            # Check if the simple listbox is linked to an horizontal scrollbar.
-            switch -- $::current($w,xscrollcommand) {
-                ""      { ::ms::Scroll_Parent_X $w -1 pages }
-                default { interp invokehidden {} $w xview scroll -1 pages }
-            }
-        }
-        true  {
-            # Check if the widget's horizontal scrollbar is active or not.
-            switch -- $::ms::data($w,scrollx) {
-                off { ::ms::Scroll_Parent_X $w -1 pages }
-                on  { $w.listbox xview scroll -1 pages }
-            }
-        }
-    }
-
-    return ""
-}
-
-## PageRight
-#
-# Scroll the listbox horizontally by one page towards the left.
-#
-# Where:
-#
-# w   Should be the widget's real address involved.
-#
-# It doesn't return anything.
-proc ::ms::listbox::PageRight { w } {
-    # Check the widget's physical state.
-    switch -- $::ms::current($w,state) {
-        disabled { return "" }
-    }
-
-    # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
-    }
-
-    # Check if the widget is scrollable or not.
-    switch -- $::ms::current($w,scrollable) {
-        false {
-            # Check if the simple listbox is linked to an horizontal scrollbar.
-            switch -- $::current($w,xscrollcommand) {
-                ""      { ::ms::Scroll_Parent_X $w +1 pages }
-                default { interp invokehidden {} $w xview scroll +1 pages }
-            }
-        }
-        true  {
-            # Check if the widget's horizontal scrollbar is active or not.
-            switch -- $::ms::data($w,scrollx) {
-                off { ::ms::Scroll_Parent_X $w +1 pages }
-                on  { $w.listbox xview scroll +1 pages }
-            }
-        }
-    }
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
 
     return ""
 }
 
 ## PageUp
 #
-# Scroll the listbox horizontally by one page towards the top.
+# Manage the **PageUp** key event on a listbox widget that have the focus.
+# If the widget is scrollable and it's vertical scrollbar is active, it scrolls the listbox
+# vertically by one page towards the top.
+#
+# If the widget is not scrollable but a vertical scrollbar was attached to it by the developer,
+# it scrolls the listbox vertically by one page towards the top.
+#
+# Otherwise, it search for the innermost scrollable parent with an active vertical scrollbar
+# and scrolls that scrollbar by one page towards the top. If no parents are found that meets
+# the requirements, nothing will happen.
 #
 # Where:
 #
@@ -5878,106 +6428,296 @@ proc ::ms::listbox::PageUp { w } {
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
     # Check if the widget is scrollable or not.
     switch -- $::ms::current($w,scrollable) {
         false {
             # Check if the simple listbox is linked to a vertical scrollbar.
-            switch -- $::current($w,yscrollcommand) {
+            switch -- $::ms::current($w,yscrollcommand) {
                 ""      { ::ms::Scroll_Parent_Y $w -1 pages }
-                default { interp invokehidden {} $w yview scroll -1 pages }
+                default {
+                    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+                    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                    -foreground $::ms::data($w,foreground);
+                    }
+
+                    # Scroll one page up.
+                    interp invokehidden {} $w yview scroll -1 pages
+
+                    # Get the first visible listbox index.
+                    set index [interp invokehidden {} $w nearest 0]
+
+                    # Set the new 'preselected' index.
+                    set ::ms::data($w,preselected_index) $index
+
+                    # Color the 'preselected' index with the 'preselected' colors.
+                    interp invokehidden {} $w itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                                              -foreground $::ms::data($w,preselectforeground);
+                }
             }
         }
-        true  {
+        true {
             # Check if the widget's vertical scrollbar is active or not.
             switch -- $::ms::data($w,scrolly) {
                 off { ::ms::Scroll_Parent_Y $w -1 pages }
-                on  { $w.listbox yview scroll -1 pages }
+                on  {
+                    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+                    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                    -foreground $::ms::data($w,foreground);
+                    }
+
+                    # Scroll one page up.
+                    $w.listbox yview scroll -1 pages
+
+                    # Get the first visible listbox index.
+                    set index [$w.listbox nearest 0]
+
+                    # Set the new 'preselected' index.
+                    set ::ms::data($w,preselected_index) $index
+
+                    # Color the 'preselected' index with the 'preselected' colors.
+                    $w.listbox itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                               -foreground $::ms::data($w,preselectforeground);
+                }
             }
         }
     }
 
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
     return ""
 }
 
-## Prev_Char
+## PageDown
 #
-# Scroll the listbox horizontally by one unit towards the left.
+# Manage the **PageDown** key event on a listbox widget that have the focus.
+# If the widget is scrollable and it's vertical scrollbar is active, it scrolls the listbox
+# vertically by one page towards the bottom.
+#
+# If the widget is not scrollable but a vertical scrollbar was attached to it by the developer,
+# it scrolls the listbox vertically by one page towards the bottom.
+#
+# Otherwise, it search for the innermost scrollable parent with an active vertical scrollbar
+# and scrolls that scrollbar by one page towards the bottom. If no parents are found that meets
+# the requirements, nothing will happen.
 #
 # Where:
 #
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::Prev_Char { w } {
+proc ::ms::listbox::PageDown { w } {
     # Check the widget's physical state.
     switch -- $::ms::current($w,state) {
         disabled { return "" }
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    update idletasks
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false {
+            # Check if the simple listbox is linked to a vertical scrollbar.
+            switch -- $::ms::current($w,yscrollcommand) {
+                ""      { ::ms::Scroll_Parent_Y $w +1 pages }
+                default {
+                    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+                    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                    -foreground $::ms::data($w,foreground);
+                    }
+
+                    # Scroll one page down.
+                    interp invokehidden {} $w yview scroll +1 pages
+
+                    # Get the last visible listbox index.
+                    set index [interp invokehidden {} $w nearest [_winfo height $w]]
+
+                    # Set the new 'preselected' index.
+                    set ::ms::data($w,preselected_index) $index
+
+                    # Color the 'preselected' index with the 'preselected' colors.
+                    interp invokehidden {} $w itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                                              -foreground $::ms::data($w,preselectforeground);
+                }
+            }
+        }
+        true {
+            # Check if the widget's vertical scrollbar is active or not.
+            switch -- $::ms::data($w,scrolly) {
+                off { ::ms::Scroll_Parent_Y $w +1 pages }
+                on  {
+                    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+                    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                                    -foreground $::ms::data($w,foreground);
+                    }
+
+                    # Scroll one page down.
+                    $w.listbox yview scroll +1 pages
+
+                    # Get the last visible listbox index.
+                    set index [$w.listbox nearest [_winfo height $w]]
+
+                    # Set the new 'preselected' index.
+                    set ::ms::data($w,preselected_index) $index
+
+                    # Color the 'preselected' index with the 'preselected' colors.
+                    $w.listbox itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                               -foreground $::ms::data($w,preselectforeground);
+                }
+            }
+        }
+    }
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## PageLeft
+#
+# Manage the **PageLeft** key event on a listbox widget that have the focus.
+# If the widget is scrollable and it's horizontal scrollbar is active, it scrolls the listbox
+# horizontally by one page towards the left.
+#
+# If the widget is not scrollable but an horizontal scrollbar was attached to it by the developer,
+# it scrolls the listbox horizontally by one page towards the left.
+#
+# Otherwise, it search for the innermost scrollable parent with an active horizontal scrollbar
+# and scrolls that scrollbar by one page towards the left. If no parents are found that meets
+# the requirements, nothing will happen.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::PageLeft { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
     # Check if the widget is scrollable or not.
     switch -- $::ms::current($w,scrollable) {
         false {
             # Check if the simple listbox is linked to an horizontal scrollbar.
-            switch -- $::current($w,xscrollcommand) {
-                ""      { ::ms::Scroll_Parent_X $w -1 units }
-                default { interp invokehidden {} $w xview scroll -1 units }
+            switch -- $::ms::current($w,xscrollcommand) {
+                ""      { ::ms::Scroll_Parent_X $w -1 pages }
+                default { interp invokehidden {} $w xview scroll -1 pages }
             }
         }
-        true  {
+        true {
             # Check if the widget's horizontal scrollbar is active or not.
             switch -- $::ms::data($w,scrollx) {
-                off { ::ms::Scroll_Parent_X $w -1 units }
-                on  { $w.listbox xview scroll -1 units }
+                off { ::ms::Scroll_Parent_X $w -1 pages }
+                on  { $w.listbox xview scroll  -1 pages }
             }
         }
     }
 
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
     return ""
 }
 
-########################
-##                    ##
-##     SELECTIONS     ##
-##                    ##
-########################
-
-# Note: The following procedures were inspired by the listbox mechanism for selections.
-#       The procedures have been slighty modified to work with mustang.
-#       All credits goes to the original author/s.
-
-## Select
+## PageRight
 #
-# Manage the **space**, **Return**, **KP_Enter** and **Control-ButtonPress** events on the widget by toggling the selection.
+# Manage the **PageRight** key event on a listbox widget that have the focus.
+# If the widget is scrollable and it's horizontal scrollbar is active, it scrolls the listbox
+# horizontally by one page towards the right.
 #
-# If selectmode is *browse* or *single*     --> It will select the preselected index.
-#                                               If the preselected index is already selected it will stay selected.
+# If the widget is not scrollable but an horizontal scrollbar was attached to it by the developer,
+# it scrolls the listbox horizontally by one page towards the right.
 #
-# If selectmode is *extended* or *multiple* --> It will select the preselected index.
-#                                               If the preselected index is already selected it will be unselected.
+# Otherwise, it search for the innermost scrollable parent with an active horizontal scrollbar
+# and scrolls that scrollbar by one page towards the right. If no parents are found that meets
+# the requirements, nothing will happen.
 #
 # Where:
 #
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::listbox::Select { w } {
+proc ::ms::listbox::PageRight { w } {
     # Check the widget's physical state.
     switch -- $::ms::current($w,state) {
         disabled { return "" }
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false {
+            # Check if the simple listbox is linked to an horizontal scrollbar.
+            switch -- $::ms::current($w,xscrollcommand) {
+                ""      { ::ms::Scroll_Parent_X $w +1 pages }
+                default { interp invokehidden {} $w xview scroll +1 pages }
+            }
+        }
+        true {
+            # Check if the widget's horizontal scrollbar is active or not.
+            switch -- $::ms::data($w,scrollx) {
+                off { ::ms::Scroll_Parent_X $w +1 pages }
+                on  { $w.listbox xview scroll  +1 pages }
+            }
+        }
+    }
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+#################################
+##                             ##
+##     KEYBOARD SELECTIONS     ##
+##                             ##
+#################################
+
+## Escape
+#
+# Manage the **Escape** event on a listbox widget that has the focus by positioning the
+# preselected index upon the last selected one.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Escape { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
     }
 
     # Check if the widget is focussable or not.
@@ -5991,99 +6731,774 @@ proc ::ms::listbox::Select { w } {
         true  { set address [list $w.listbox] }
     }
 
-    # Check if there is a preselected index.
-    switch -- $::ms::data($w,preselected_index) {
-        ""  { set ::ms::data($w,preselected_index) 0 }
+    # Check if the 'preselected' index is not selected.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        # Deselect the current 'preselected' index by coloring it with the 'not selected' colors.
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+
+        # Set the new 'preselected' index as the last selected index.
+        set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
+
+        # Set the active style.
+        {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+        # Activate the 'preselected' index.
+        {*}$address activate $::ms::data($w,preselected_index)
+
+        # Adjust the listbox viewport so that the 'preselected' index will be visible.
+        {*}$address see $::ms::data($w,preselected_index)
+    }
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## Return
+#
+# Manage the **Return**, **KP_Enter** and **space** key on a listbox widget that has the focus by
+# selecting or deselecting the current preselected index depending on its selection state.
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Return { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
     }
 
     # Check the 'selectmode'.
     switch -- $::ms::current($w,selectmode) {
-        browse -
         single {
-            switch -- [{*}$address selection includes $::ms::data($w,preselected_index)] {
-                0   {
-                    # Select the preselected index.
-                    {*}$address selection clear 0 end
-                    {*}$address selection set $::ms::data($w,preselected_index)
+            # Check if the 'preselected' index is not selected.
+            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                # Get the current 'anchor' index.
+                set anchor [{*}$address index anchor]
 
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
+                # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+                {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                                  -foreground $::ms::data($w,foreground);
 
-                    set ::tk::Priv(listboxPrev)      $::ms::data($w,preselected_index)
-                    set ::tk::Priv(listboxSelection) {}
-                }
+                # Select the 'preselected' index by coloring it with the 'selected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,selectbackground) \
+                                                                            -foreground $::ms::data($w,selectforeground);
+
+                # Update the selected indexes list.
+                set ::ms::data($w,selected_indexes) [list $::ms::data($w,preselected_index)]
+
+                # Set the new 'anchor' index.
+                {*}$address selection anchor $::ms::data($w,preselected_index)
+
+                # Set the active style.
+                {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                # Activate the 'preselected' index.
+                {*}$address activate $::ms::data($w,preselected_index)
+
+                # Fire up the selection event.
+                event generate $::ms::addr($w,widget) <<ListboxSelect>>
             }
         }
-        extended {
-            switch -- [{*}$address selection includes $::ms::data($w,preselected_index)] {
-                0   {
-                    # Select the preselected index.
-                    {*}$address selection set $::ms::data($w,preselected_index)
+        multiple {
+            # Check if the 'preselected' index is selected or not.
+            set index [lsearch -exact $::ms::data($w,selected_indexes) $::ms::data($w,preselected_index)]
+            switch -- $index {
+                -1  {
+                    ##########################################
+                    ##                                      ##
+                    ##     SELECT THE PRESELECTED INDEX     ##
+                    ##                                      ##
+                    ##########################################
+
+                    # Select the 'preselected' index by coloring it with the 'selected' colors.
+                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,selectbackground) \
+                                                                                -foreground $::ms::data($w,selectforeground);
+
+                    # Update the selected indexes list.
+                    lappend ::ms::data($w,selected_indexes) $::ms::data($w,preselected_index)
+
+                    # Set the new 'anchor' index.
                     {*}$address selection anchor $::ms::data($w,preselected_index)
 
-                    # Activate the preselected index.
+                    # Set the active style.
+                    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                    # Activate the 'preselected' index.
                     {*}$address activate $::ms::data($w,preselected_index)
 
-                    set ::tk::Priv(listboxPrev)      $::ms::data($w,preselected_index)
-                    set ::tk::Priv(listboxSelection) {}
+                    # Fire up the selection event.
+                    event generate $::ms::addr($w,widget) <<ListboxSelect>>
                 }
-                1   {
-                    # Unselect the preselected index.
-                    {*}$address selection clear $::ms::data($w,preselected_index)
+                default {
+                    # Check if there is only one selected index.
+                    switch -- [llength $::ms::data($w,selected_indexes)] {
+                        1   {
+                            ########################
+                            ##                    ##
+                            ##     DO NOTHING     ##
+                            ##                    ##
+                            ########################
 
-                    # Preselect the preselected index.
-                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                                -foreground $::ms::current($w,preselectforeground);
-                }
-            }
-        }
-        default {
-            # multiple
-            switch -- [{*}$address selection includes $::ms::data($w,preselected_index)] {
-                0   {
-                    # Select the preselected index.
-                    {*}$address selection set $::ms::data($w,preselected_index)
+                            # Safeguard.
+                            # Set the 'anchor' index.
+                            {*}$address selection anchor $::ms::data($w,preselected_index)
 
-                    # Activate the preselected index.
-                    {*}$address activate $::ms::data($w,preselected_index)
-                }
-                1   {
-                    # Unselect the preselected index.
-                    {*}$address selection clear $::ms::data($w,preselected_index)
+                            # Safeguard.
+                            # Set the active style.
+                            {*}$address configure -activestyle $::ms::current($w,activestyle)
 
-                    # Preselect the preselected index.
-                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                                -foreground $::ms::current($w,preselectforeground);
+                            # Safeguard.
+                            # Activate the 'preselected' index.
+                            {*}$address activate $::ms::data($w,preselected_index)
+                        }
+                        default {
+                            ############################################
+                            ##                                        ##
+                            ##     DESELECT THE PRESELECTED INDEX     ##
+                            ##                                        ##
+                            ############################################
+
+                            # Select the 'preselected' index by coloring it with the 'selected' colors.
+                            {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                                        -foreground $::ms::data($w,preselectforeground);
+
+                            # Update the selected indexes list.
+                            set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $index]
+
+                            # Set the new 'anchor' index.
+                            {*}$address selection anchor [lindex $::ms::data($w,selected_indexes) end]
+
+                            # Remove the active style.
+                            {*}$address configure -activestyle none
+
+                            # Fire up the selection event.
+                            event generate $::ms::addr($w,widget) <<ListboxSelect>>
+                        }
+                    }
                 }
             }
         }
     }
 
-    # Adjust the listbox viewport.
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## Shift_ArrowUp
+#
+# Manage the **Shift-ArrowUp** key event on a listbox widget that has the focus by selecting or
+# deselecting the index just before the current one (depending on the index selection state).
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w        Should be the widget's real address involved.
+#
+# amount   Optional, should be a positive integer that specifies the amount of the movement (in rows).
+#          If not provided default to **1**.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Shift_ArrowUp { w { amount 1 } } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
+
+    # Get the 'anchor' index.
+    set anchor [{*}$address index anchor]
+
+    # Check if exists the processed indexes list.
+    switch -- [info exists ::ms::temp(listbox,processed_indexes)] {
+        0   { set ::ms::temp(listbox,processed_indexes) [list $anchor] }
+    }
+
+    # Get the 'last' index processed.
+    set last [lindex $::ms::temp(listbox,processed_indexes) end]
+
+    # Get the next index to be selected/deselected.
+    # If it reaches the listbox first index, stop the movement.
+    set size [{*}$address size]
+    set next [expr { [lindex $::ms::temp(listbox,processed_indexes) end]-1 }]
+    if { $next < 0 } {
+        return ""
+    }
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+            {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                              -foreground $::ms::data($w,foreground);
+
+            # Select the 'next' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure $next -background $::ms::data($w,selectbackground) \
+                                            -foreground $::ms::data($w,selectforeground);
+
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list $next]
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) $next
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $::ms::data($w,preselected_index)
+
+            # Set the active style.
+            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+            # Activate the 'preselected' index.
+            {*}$address activate $::ms::data($w,preselected_index)
+
+            # Update the processed indexes list.
+            lappend ::ms::temp(listbox,processed_indexes) $::ms::data($w,preselected_index)
+        }
+        multiple {
+            # Check the 'next' index relative to the 'anchor' index.
+            if { $next >= $anchor } {
+                # Check if 'last' is a selected index or not.
+                set i [lsearch -exact $::ms::data($w,selected_indexes) $last]
+                switch -- $i {
+                    -1  {
+                        ###################################
+                        ##                               ##
+                        ##     SELECT THE LAST INDEX     ##
+                        ##                               ##
+                        ###################################
+
+                        # Select 'last' by coloring it with the 'selected' colors.
+                        {*}$address itemconfigure $last -background $::ms::data($w,selectbackground) \
+                                                        -foreground $::ms::data($w,selectforeground);
+
+                        # Update the selected indexes list.
+                        lappend ::ms::data($w,selected_indexes) $last
+                    }
+                    default {
+                        #####################################
+                        ##                                 ##
+                        ##     DESELECT THE LAST INDEX     ##
+                        ##                                 ##
+                        #####################################
+
+                        # Deselect 'last' by coloring it with the 'not selected' colors.
+                        {*}$address itemconfigure $last -background $::ms::data($w,background) \
+                                                        -foreground $::ms::data($w,foreground);
+
+                        # Update the selected indexes list.
+                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                    }
+                }
+
+                # Update the processed indexes list.
+                set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) end]
+            } else {
+                # Check if 'next' is a selected index or not.
+                set i [lsearch -exact $::ms::data($w,selected_indexes) $next]
+                switch -- $i {
+                    -1  {
+                        ###################################
+                        ##                               ##
+                        ##     SELECT THE NEXT INDEX     ##
+                        ##                               ##
+                        ###################################
+
+                        # Select 'next' by coloring it with the 'selected' colors.
+                        {*}$address itemconfigure $next -background $::ms::data($w,selectbackground) \
+                                                        -foreground $::ms::data($w,selectforeground);
+
+                        # Update the selected indexes list.
+                        lappend ::ms::data($w,selected_indexes) $next
+                    }
+                    default {
+                        #####################################
+                        ##                                 ##
+                        ##     DESELECT THE NEXT INDEX     ##
+                        ##                                 ##
+                        #####################################
+
+                        # Deselect 'next' by coloring it with the 'not selected' colors.
+                        {*}$address itemconfigure $next -background $::ms::data($w,background) \
+                                                        -foreground $::ms::data($w,foreground);
+
+                        # Update the selected indexes list.
+                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                    }
+                }
+
+                # Update the processed indexes list.
+                lappend ::ms::temp(listbox,processed_indexes) $next
+            }
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) $next
+
+            # Check if the new 'preselected' index is a selected index.
+            if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+                # Set the active style.
+                {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                # Activate the 'preselected' index.
+                {*}$address activate $::ms::data($w,preselected_index)
+            } else {
+                # Color the new 'preselected' index with the 'preselected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                            -foreground $::ms::data($w,preselectforeground);
+
+                # Set the active style.
+                {*}$address configure -activestyle none
+            }
+        }
+    }
+
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
     {*}$address see $::ms::data($w,preselected_index)
 
     # Fire up the selection event.
-    ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
+    event generate $::ms::addr($w,widget) <<ListboxSelect>>
 
-    # Check if the widget is already focussed.
-    switch -- [::ms::listbox::Pathname_Cmd $w instate [list focus]] {
-        0   {
-            # Focus the widget.
-            _focus -force $::ms::addr($w,widget)
+    return ""
+}
 
-            # Change the widget's dynamic state to 'focus'.
-            ::ms::listbox::Pathname_Cmd $w state [list focus]
+## Shift_ArrowDown
+#
+# Manage the **Shift-ArrowDown** key event on a listbox widget that has the focus by selecting or
+# deselecting the index just after the current one (depending on the index selection state).
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w        Should be the widget's real address involved.
+#
+# amount   Optional, should be a positive integer that specifies the amount of the movement (in rows).
+#          If not provided default to **1**.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Shift_ArrowDown { w { amount 1 } } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
+
+    # Get the 'anchor' index.
+    set anchor [{*}$address index anchor]
+
+    # Check if exists the processed indexes list.
+    switch -- [info exists ::ms::temp(listbox,processed_indexes)] {
+        0   { set ::ms::temp(listbox,processed_indexes) [list $anchor] }
+    }
+
+    # Get the 'last' index processed.
+    set last [lindex $::ms::temp(listbox,processed_indexes) end]
+
+    # Get the next index to be selected/deselected.
+    # If it reaches the listbox last index, stop the movement.
+    set size [{*}$address size]
+    set next [expr { $last+1 }]
+    if { $next == $size } {
+        return ""
+    }
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+            {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                              -foreground $::ms::data($w,foreground);
+
+            # Select the 'next' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure $next -background $::ms::data($w,selectbackground) \
+                                            -foreground $::ms::data($w,selectforeground);
+
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list $next]
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) $next
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $::ms::data($w,preselected_index)
+
+            # Set the active style.
+            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+            # Activate the 'preselected' index.
+            {*}$address activate $::ms::data($w,preselected_index)
+
+            # Update the processed indexes list.
+            lappend ::ms::temp(listbox,processed_indexes) $::ms::data($w,preselected_index)
+        }
+        multiple {
+            # Check the 'next' index relative to the 'anchor' index.
+            if { $next <= $anchor } {
+                # Check if 'last' is a selected index or not.
+                set i [lsearch -exact $::ms::data($w,selected_indexes) $last]
+                switch -- $i {
+                    -1  {
+                        ###################################
+                        ##                               ##
+                        ##     SELECT THE LAST INDEX     ##
+                        ##                               ##
+                        ###################################
+
+                        # Select 'last' by coloring it with the 'selected' colors.
+                        {*}$address itemconfigure $last -background $::ms::data($w,selectbackground) \
+                                                        -foreground $::ms::data($w,selectforeground);
+
+                        # Update the selected indexes list.
+                        lappend ::ms::data($w,selected_indexes) $last
+                    }
+                    default {
+                        #####################################
+                        ##                                 ##
+                        ##     DESELECT THE LAST INDEX     ##
+                        ##                                 ##
+                        #####################################
+
+                        # Deselect 'last' by coloring it with the 'not selected' colors.
+                        {*}$address itemconfigure $last -background $::ms::data($w,background) \
+                                                        -foreground $::ms::data($w,foreground);
+
+                        # Update the selected indexes list.
+                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                    }
+                }
+
+                # Update processed indexes list.
+                set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) end]
+            } else {
+                # Check if 'next' is a selected index or not.
+                set i [lsearch -exact $::ms::data($w,selected_indexes) $next]
+                switch -- $i {
+                    -1  {
+                        ###################################
+                        ##                               ##
+                        ##     SELECT THE NEXT INDEX     ##
+                        ##                               ##
+                        ###################################
+
+                        # Select 'next' by coloring it with the 'selected' colors.
+                        {*}$address itemconfigure $next -background $::ms::data($w,selectbackground) \
+                                                        -foreground $::ms::data($w,selectforeground);
+
+                        # Update the selected indexes list.
+                        lappend ::ms::data($w,selected_indexes) $next
+                    }
+                    default {
+                        #####################################
+                        ##                                 ##
+                        ##     DESELECT THE NEXT INDEX     ##
+                        ##                                 ##
+                        #####################################
+
+                        # Deselect 'next' by coloring it with the 'not selected' colors.
+                        {*}$address itemconfigure $next -background $::ms::data($w,background) \
+                                                        -foreground $::ms::data($w,foreground);
+
+                        # Update the selected indexes list.
+                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                    }
+                }
+
+                # Update processed indexes list.
+                lappend ::ms::temp(listbox,processed_indexes) $next
+            }
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) $next
+
+            # Check if the new 'preselected' index is a selected index.
+            if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+                # Set the active style.
+                {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                # Activate the 'preselected' index.
+                {*}$address activate $::ms::data($w,preselected_index)
+            } else {
+                # Color the new 'preselected' index with the 'preselected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                            -foreground $::ms::data($w,preselectforeground);
+
+                # Set the active style.
+                {*}$address configure -activestyle none
+            }
         }
     }
+
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
+
+    # Fire up the selection event.
+    event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+    return ""
+}
+
+## Shift_Home
+#
+# Manage the **Shift-Home** key event on a listbox widget that has the focus by selecting every
+# index from the current 'anchor' index towards the very first index of the listbox.
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Shift_Home { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
+
+    # Get the 'anchor' index.
+    set anchor [{*}$address index anchor]
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+            {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                              -foreground $::ms::data($w,foreground);
+
+            # Select the 'first' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure 0 -background $::ms::data($w,selectbackground) \
+                                        -foreground $::ms::data($w,selectforeground);
+
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list 0]
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor 0
+        }
+        multiple {
+            # Deselect every listbox index by coloring them with the 'not selected' colors.
+            set index 0
+            while { $index < [{*}$address size] } {
+                {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                 -foreground $::ms::data($w,foreground);
+
+                incr index
+            }
+
+            # Reset the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list ]
+
+            # Select every index from the 'anchor' to the first listbox index by coloring them with the 'selected' colors.
+            set index $anchor
+            while { $index >= 0 } {
+                {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                 -foreground $::ms::data($w,selectforeground);
+
+                # Update the selected indexes list.
+                lappend ::ms::data($w,selected_indexes) $index
+
+                incr index -1
+            }
+        }
+    }
+
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) 0
+
+    # Set the active style.
+    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+    # Activate the 'preselected' index.
+    {*}$address activate $::ms::data($w,preselected_index)
+
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
+
+    # Fire up the selection event.
+    event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## Shift_End
+#
+# Manage the **Shift-End** key event on a listbox widget that has the focus by selecting every
+# index from the current 'anchor' index towards the very last index of the listbox.
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Shift_End { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+    if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+        {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                    -foreground $::ms::data($w,foreground);
+    }
+
+    # Get the last listbox index.
+    set size [{*}$address size]
+    set last [expr { $size-1 }]
+
+    # Get the 'anchor' index.
+    set anchor [{*}$address index anchor]
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+            {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                              -foreground $::ms::data($w,foreground);
+
+            # Select the 'last' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure $last -background $::ms::data($w,selectbackground) \
+                                            -foreground $::ms::data($w,selectforeground);
+
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list $last]
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $last
+        }
+        multiple {
+            # Deselect every listbox index by coloring them with the 'not selected' colors.
+            set index 0
+            while { $index < $size } {
+                {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                 -foreground $::ms::data($w,foreground);
+
+                incr index
+            }
+
+            # Reset the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list ]
+
+            # Select every index from the 'anchor' index to the very last listbox index
+            # by coloring them with the 'selected' colors.
+            set index $anchor
+            while { $index < $size } {
+                {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                 -foreground $::ms::data($w,selectforeground);
+
+                # Update the selected indexes list.
+                lappend ::ms::data($w,selected_indexes) $index
+
+                incr index
+            }
+        }
+    }
+
+    # Set the new 'preselected' index.
+    set ::ms::data($w,preselected_index) $last
+
+    # Set the active style.
+    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+    # Activate the 'preselected' index.
+    {*}$address activate $::ms::data($w,preselected_index)
+
+    # Adjust the listbox viewport so that the 'preselected' index will be visible.
+    {*}$address see $::ms::data($w,preselected_index)
+
+    # Fire up the selection event.
+    event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
 
     return ""
 }
 
 ## Select_All
 #
-# This procedure is invoked to handle the "select all" operation.
-# For extended and multiple selectmode, it selects everything in the widget.
-# Otherwise, nothing will happen.
+# Manage the *select all* operation on a listbox widget that has the focus by selecting every
+# index of the listbox.
+# Its exact behavior depends on the selection mode currently in effect for the widget.
 #
 # Where:
 #
@@ -6097,8 +7512,84 @@ proc ::ms::listbox::Select_All { w } {
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is focussable or not.
+    switch -- [::ms::Is_Focussable $w] {
+        0   { return "" }
+    }
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # Update the selected indexes list.
+    set ::ms::data($w,selected_indexes) [list ]
+
+    # Select every listbox index by coloring them with the 'selected' colors.
+    set index 0
+    while { $index < [{*}$address size] } {
+        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                         -foreground $::ms::data($w,selectforeground);
+
+        # Update the selected indexes list.
+        lappend ::ms::data($w,selected_indexes) $index
+
+        incr index
+    }
+
+    # Set the new 'anchor' index.
+    {*}$address selection anchor $::ms::data($w,preselected_index)
+
+    # Set the active style.
+    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+    # Activate the 'preselected' index.
+    {*}$address activate $::ms::data($w,preselected_index)
+
+    # Fire up the selection event.
+    event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
+
+    return ""
+}
+
+## Select_None
+#
+# Manage the *select none* operation on a listbox widget that has the focus by deselecting every index
+# except the last one selected (in both selection modes one index must always stay selected).
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w   Should be the widget's real address involved.
+#
+# It doesn't return anything.
+proc ::ms::listbox::Select_None { w } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is focussable or not.
+    switch -- [::ms::Is_Focussable $w] {
+        0   { return "" }
     }
 
     # Check if the widget is scrollable or not.
@@ -6109,56 +7600,304 @@ proc ::ms::listbox::Select_All { w } {
 
     # Check the 'selectmode'.
     switch -- $::ms::current($w,selectmode) {
-        extended -
+        single {
+            # Check if the 'preselected' index is not selected.
+            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                # Deselect the current 'preselected' index by coloring it with the 'not selected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                            -foreground $::ms::data($w,foreground);
+
+                # Set the 'preselected' index as the current selected index.
+                set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) 0]
+
+                # Adjust the listbox viewport so that the 'preselected' index will be visible.
+                {*}$address see $::ms::data($w,preselected_index)
+            }
+        }
         multiple {
-            # Check if there are items associated to the listbox.
-            switch -- $::ms::current($w,values) {
-                ""  { return "" }
+            # Check if the 'preselected' index is not selected.
+            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                # Set the 'preselected' index as the last selected index.
+                set ::ms::data($w,preselected_index) [lindex $::ms::data($w,selected_indexes) end]
             }
 
-            # Check if there is a preselected index.
-            switch -- $::ms::data($w,preselected_index) {
-                ""  { set ::ms::data($w,preselected_index) 0 }
+            # Unselect every listbox index by coloring every index with the 'not selected' colors.
+            set index 0
+            while { $index < [{*}$address size] } {
+                {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                 -foreground $::ms::data($w,foreground);
+
+                incr index
             }
 
-            # Deselect any previously selected index.
-            {*}$address selection clear 0 end
+            # Re-select the 'preselected' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,selectbackground) \
+                                                                        -foreground $::ms::data($w,selectforeground);
 
-            # Select all indexes.
-            {*}$address selection set 0 end
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list $::ms::data($w,preselected_index)]
 
-            # Be sure that the active style is the one chosen by the developer.
+            # Set the active style.
             {*}$address configure -activestyle $::ms::current($w,activestyle)
 
-            # Activate the preselected index.
+            # Activate the 'preselected' index.
             {*}$address activate $::ms::data($w,preselected_index)
 
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $::ms::data($w,preselected_index)
+
+            # Adjust the listbox viewport so that the 'preselected' index will be visible.
+            {*}$address see $::ms::data($w,preselected_index)
+
             # Fire up the selection event.
-            ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
+            event generate $::ms::addr($w,widget) <<ListboxSelect>>
         }
     }
+
+    # Unset the temporary processed indexes list, if any.
+    unset -nocomplain -- ::ms::temp(listbox,processed_indexes)
 
     return ""
 }
 
-## Unselect_All
+##############################
+##                          ##
+##     MOUSE SELECTIONS     ##
+##                          ##
+##############################
+
+## ButtonPress
 #
-# Manage the **Escape** event inside the widget by clearing all previously selected indexes.
+# Manage the **ButtonPress-1** event on the listbox widget by selecting or deselecting the index
+# under the mouse depending on its selection state.
+# Its exact behavior depends on the selection mode currently in effect for the widget.
 #
 # Where:
 #
-# w   Should be the widget's real address involved.
+# w      Should be the widget's real address involved.
+#
+# x, y   Should be the (x,y) mouse pointer relative coordinates at the time of the event.
+#        These values should be provided by the **%x** and **%y** binding options of the
+#        **ButtonPress-1** event.
 #
 # It doesn't return anything.
-proc ::ms::listbox::Unselect_All { w } {
+proc ::ms::listbox::ButtonPress { w x y } {
     # Check the widget's physical state.
     switch -- $::ms::current($w,state) {
         disabled { return "" }
     }
 
     # Check if there are items associated to the listbox.
-    switch -- $::ms::current($w,values) {
-        ""  { return "" }
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is focussable or not.
+    switch -- [::ms::Is_Focussable $w] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false {
+            set address [list interp invokehidden {} $w]
+
+            # Set the x of the NE corner.
+            set ::ms::temp(listbox,x,NE) [_winfo width  $w]
+
+            # Set the y of the SW corner.
+            set ::ms::temp(listbox,y,SW) [_winfo height $w]
+        }
+        true {
+            set address [list $w.listbox]
+
+            # Set the x of the NE corner.
+            set ::ms::temp(listbox,x,NE) [_winfo width  $w.listbox]
+
+            # Set the y of the SW corner.
+            set ::ms::temp(listbox,y,SW) [_winfo height $w.listbox]
+        }
+    }
+
+    # Set the possible start of a 'Drag' operation.
+    set ::ms::temp(listbox,drag) 1
+
+    # Set the current y as the previous one.
+    set ::ms::temp(listbox,y,previous) $y
+
+    # Set the new 'preselected' index as the closest index near the mouse pointer
+    # coordinates where the 'ButtonPress' happened.
+    set ::ms::data($w,preselected_index) [{*}$address index @$x,$y]
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Check if the 'preselected' index is not selected.
+            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                # Get the current 'anchor' index.
+                set anchor [{*}$address index anchor]
+
+                # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+                {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                                  -foreground $::ms::data($w,foreground);
+
+                # Select the 'preselected' index by coloring it with the 'selected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,selectbackground) \
+                                                                            -foreground $::ms::data($w,selectforeground);
+
+                # Update the selected indexes list.
+                set ::ms::data($w,selected_indexes) [list $::ms::data($w,preselected_index)]
+
+                # Set the new 'anchor' index.
+                {*}$address selection anchor $::ms::data($w,preselected_index)
+
+                # Set the active style.
+                {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                # Activate the 'preselected' index.
+                {*}$address activate $::ms::data($w,preselected_index)
+
+                # Fire up the selection event.
+                event generate $::ms::addr($w,widget) <<ListboxSelect>>
+            }
+        }
+        multiple {
+            # Check if the 'preselected' index is selected or not.
+            set index [lsearch -exact $::ms::data($w,selected_indexes) $::ms::data($w,preselected_index)]
+            switch -- $index {
+                -1  {
+                    ##########################################
+                    ##                                      ##
+                    ##     SELECT THE PRESELECTED INDEX     ##
+                    ##                                      ##
+                    ##########################################
+
+                    # Select the 'preselected' index by coloring it with the 'selected' colors.
+                    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,selectbackground) \
+                                                                                -foreground $::ms::data($w,selectforeground);
+
+                    # Update the selected indexes list.
+                    lappend ::ms::data($w,selected_indexes) $::ms::data($w,preselected_index)
+
+                    # Set the new 'anchor' index.
+                    {*}$address selection anchor $::ms::data($w,preselected_index)
+
+                    # Set the active style.
+                    {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                    # Activate the 'preselected' index.
+                    {*}$address activate $::ms::data($w,preselected_index)
+
+                    # Fire up the selection event.
+                    event generate $::ms::addr($w,widget) <<ListboxSelect>>
+                }
+                default {
+                    # Check if there is only one selected index.
+                    switch -- [llength $::ms::data($w,selected_indexes)] {
+                        1   {
+                            ########################
+                            ##                    ##
+                            ##     DO NOTHING     ##
+                            ##                    ##
+                            ########################
+
+                            # Safeguard.
+                            # Set the active style.
+                            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                            # Safeguard.
+                            # Set the 'anchor' index.
+                            {*}$address selection anchor $::ms::data($w,preselected_index)
+
+                            # Safeguard.
+                            # Activate the 'preselected' index.
+                            {*}$address activate $::ms::data($w,preselected_index)
+                        }
+                        default {
+                            ############################################
+                            ##                                        ##
+                            ##     DESELECT THE PRESELECTED INDEX     ##
+                            ##                                        ##
+                            ############################################
+
+                            # Select the 'preselected' index by coloring it with the 'selected' colors.
+                            {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                                        -foreground $::ms::data($w,preselectforeground);
+
+                            # Update the selected indexes list.
+                            set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $index]
+
+                            # Set the new 'anchor' index.
+                            {*}$address selection anchor [lindex $::ms::data($w,selected_indexes) end]
+
+                            # Remove the active style.
+                            {*}$address configure -activestyle none
+
+                            # Fire up the selection event.
+                            event generate $::ms::addr($w,widget) <<ListboxSelect>>
+                        }
+                    }
+                }
+            }
+
+            # Set the processed indexes list.
+            set ::ms::temp(listbox,processed_indexes) [list $::ms::data($w,preselected_index)]
+        }
+    }
+
+    # Check if the widget is already focussed.
+    switch -- [::ms::listbox::Pathname_Cmd $w instate [list focus]] {
+        0   {
+            # Focus the widget.
+            _focus -force $::ms::addr($w,widget)
+
+            # Change the widget's dynamic state to 'pressed focus'.
+            ::ms::listbox::Pathname_Cmd $w state [list pressed focus]
+        }
+        1   {
+            # Change the widget's dynamic state to 'pressed'.
+            ::ms::listbox::Pathname_Cmd $w state [list pressed]
+        }
+    }
+
+    return ""
+}
+
+## ButtonPress_Motion
+#
+# Manage the **B1-Motion** event on the listbox widget by selecting or deselecting the index under
+# the mouse depending on its selection state. It also extends the current selection.
+# If the mouse is outside the widget scrolls the widget up or down (depending on the mouse direction).
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w      Should be the widget's real address involved.
+#
+# x, y   Should be the (x,y) mouse pointer relative coordinates at the time of the event.
+#        These values should be provided by the **%x** and **%y** binding options of the
+#        **B1-Motion** event.
+#
+# It doesn't return anything.
+proc ::ms::listbox::ButtonPress_Motion { w x y } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is focussable or not.
+    switch -- [::ms::Is_Focussable $w] {
+        0   { return "" }
+    }
+
+    # Check if there is an ongoing 'Drag' operation.
+    switch -- [info exists ::ms::temp(listbox,drag)] {
+        0   { return "" }
     }
 
     # Check if the widget is scrollable or not.
@@ -6167,21 +7906,937 @@ proc ::ms::listbox::Unselect_All { w } {
         true  { set address [list $w.listbox] }
     }
 
-    set ::tk::Priv(listboxPrev)      {}
-    set ::tk::Priv(listboxSelection) {}
+    # Check if the mouse is outside the widget.
+    if { ($x < 0) || ($x > $::ms::temp(listbox,x,NE)) || ($y < 0) || ($y > $::ms::temp(listbox,y,SW)) } {
+        ###############################
+        ##                           ##
+        ##     SCROLL THE WIDGET     ##
+        ##                           ##
+        ###############################
 
-    # Deselect any previously selected index.
-    {*}$address selection clear 0 end
+        # Determine the direction of the scrolling.
+        set direction [expr { $y-$::ms::temp(listbox,y,previous) }]
+        if { $direction < 0 } {
+            # Up
+            ::ms::Scroll_Widget_Y $w -1 units
+        } elseif { $direction > 0 } {
+            # Down
+            ::ms::Scroll_Widget_Y $w +1 units
+        }
 
-    # Preselect the current active row.
-    {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::current($w,preselectbackground) \
-                                                                -foreground $::ms::current($w,preselectforeground);
+        # Update the previous y with the current one.
+        set ::ms::temp(listbox,y,previous) $y
 
-    # Remove the activestyle.
-    {*}$address configure -activestyle none
+        return ""
+    }
 
-    # Fire up the selection event.
-    ::tk::FireListboxSelectEvent $::ms::addr($w,widget)
+    ##########################################################
+    ##                                                      ##
+    ##     SELECT OR DESELECT THE INDEX UNDER THE MOUSE     ##
+    ##                                                      ##
+    ##########################################################
+
+    # Update the previous y with the current one.
+    set ::ms::temp(listbox,y,previous) $y
+
+    # Get the 'current' index under the mouse pointer.
+    set coords  [string cat "@" $x "," $y]
+    set current [{*}$address index $coords]
+
+    # Get the 'anchor' index.
+    set anchor [{*}$address index anchor]
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+            {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                              -foreground $::ms::data($w,foreground);
+
+            # Select the 'current' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure $current -background $::ms::data($w,selectbackground) \
+                                               -foreground $::ms::data($w,selectforeground);
+
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list $current]
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) $current
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $::ms::data($w,preselected_index)
+
+            # Set the active style.
+            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+            # Activate the 'preselected' index.
+            {*}$address activate $::ms::data($w,preselected_index)
+
+            # Fire up the selection event.
+            event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+            return ""
+        }
+        multiple {
+            # Check if the 'anchor' index is included in the processed indexes list.
+            if { $anchor ni $::ms::temp(listbox,processed_indexes) } {
+                # Set the new 'anchor' index.
+                set anchor $current
+                {*}$address selection anchor $anchor
+
+                # Select the 'anchor' index by coloring it with the 'selected' colors.
+                {*}$address itemconfigure $anchor -background $::ms::data($w,selectbackground) \
+                                                  -foreground $::ms::data($w,selectforeground);
+
+                # Update the selected indexes list.
+                lappend ::ms::data($w,selected_indexes) $anchor
+
+                # Update the processed indexes list.
+                # Note that the 'anchor' index must always be the first index in the processed indexes list.
+                set ::ms::temp(listbox,processed_indexes) [linsert $::ms::temp(listbox,processed_indexes) 0 $anchor]
+            }
+
+            # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                            -foreground $::ms::data($w,foreground);
+            }
+
+            # Get the 'last' index processed.
+            set last [lindex $::ms::temp(listbox,processed_indexes) end]
+
+            # Check if the 'current' index was already processed or not.
+            if { $current in $::ms::temp(listbox,processed_indexes) } {
+                # Check if the 'current' index is the last index processed.
+                if { $current == $last } {
+                    # The mouse is moving inside the last processed index, nothing to do.
+                    return ""
+                } else {
+                    # Among the listbox indexes that have been processed so far,
+                    # re-process only the ones that are above or below the 'current' index (included).
+                    if { $current > $last } {
+                        ####################################################################################
+                        ##                                                                                ##
+                        ##     RE-PROCESS ONLY THE PROCESSED INDEXES THAT ARE ABOVE THE CURRENT INDEX     ##
+                        ##                                                                                ##
+                        ####################################################################################
+
+                        set index $current
+                        while { $index >= $last } {
+                            # Check if the 'current' index is not also the 'anchor' index.
+                            if { $index != $anchor } {
+                                # Check if 'index' is selected or not.
+                                set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                                switch -- $i {
+                                    -1  {
+                                        ##########################
+                                        ##                      ##
+                                        ##     SELECT INDEX     ##
+                                        ##                      ##
+                                        ##########################
+
+                                        # Select 'index' by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                         -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        lappend ::ms::data($w,selected_indexes) $index
+                                    }
+                                    default {
+                                        ############################
+                                        ##                        ##
+                                        ##     DESELECT INDEX     ##
+                                        ##                        ##
+                                        ############################
+
+                                        # Deselect 'index' by coloring it with the 'not selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                         -foreground $::ms::data($w,foreground);
+
+                                        # Update the selected indexes list.
+                                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                    }
+                                }
+
+                                # Update the processed indexes list.
+                                set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                                switch -- $i {
+                                    -1      {}
+                                    default { set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i] }
+                                }
+                            }
+
+                            incr index -1
+                        }
+                    } else {
+                        ####################################################################################
+                        ##                                                                                ##
+                        ##     RE-PROCESS ONLY THE PROCESSED INDEXES THAT ARE BELOW THE CURRENT INDEX     ##
+                        ##                                                                                ##
+                        ####################################################################################
+
+                        set index $current
+                        while { $index <= $last } {
+                            # Check if the 'current' index is not also the 'anchor' index.
+                            if { $index != $anchor } {
+                                # Check if 'index' is selected or not.
+                                set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                                switch -- $i {
+                                    -1  {
+                                        ##########################
+                                        ##                      ##
+                                        ##     SELECT INDEX     ##
+                                        ##                      ##
+                                        ##########################
+
+                                        # Select 'index' by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                         -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        lappend ::ms::data($w,selected_indexes) $index
+                                    }
+                                    default {
+                                        ############################
+                                        ##                        ##
+                                        ##     DESELECT INDEX     ##
+                                        ##                        ##
+                                        ############################
+
+                                        # Deselect 'index' by coloring it with the 'not selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                         -foreground $::ms::data($w,foreground);
+
+                                        # Update the selected indexes list.
+                                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                    }
+                                }
+
+                                # Update the processed indexes list.
+                                set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                                switch -- $i {
+                                    -1      {}
+                                    default { set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i] }
+                                }
+                            }
+
+                            incr index
+                        }
+                    }
+                }
+            } else {
+                # Check if the 'anchor' index is above or below the 'current' index.
+                if { $anchor < $current } {
+                    #########################################################
+                    ##                                                     ##
+                    ##     THE ANCHOR INDEX IS ABOVE THE CURRENT INDEX     ##
+                    ##                                                     ##
+                    #########################################################
+
+                    # Among the listbox indexes that have been processed so far,
+                    # re-process only the ones that are above the anchor.
+                    foreach index $::ms::temp(listbox,processed_indexes) {
+                        if { $index < $anchor } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                            set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i]
+                        }
+                    }
+
+                    # Process all the indexes between the 'anchor' index (not included) and the 'current' index (included).
+                    # Note that these indexes have been either never processed or previouly removed from the processed list.
+                    set index [expr { $anchor+1 }]
+                    while { $index <= $current } {
+                        if { $index ni $::ms::temp(listbox,processed_indexes) } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            lappend ::ms::temp(listbox,processed_indexes) $index
+                        }
+
+                        incr index
+                    }
+                } else {
+                    #########################################################
+                    ##                                                     ##
+                    ##     THE ANCHOR INDEX IS BELOW THE CURRENT INDEX     ##
+                    ##                                                     ##
+                    #########################################################
+
+                    # Among the listbox indexes that have been processed so far,
+                    # re-process only the ones that are below the anchor.
+                    foreach index $::ms::temp(listbox,processed_indexes) {
+                        if { $index > $anchor } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                            set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i]
+                        }
+                    }
+
+                    # Process all the indexes between the 'anchor' index (not included) and the 'current' index (included).
+                    # Note that these indexes have been either never processed or previouly removed from the processed list.
+                    set index [expr { $anchor-1 }]
+                    while { $index >= $current } {
+                        if { $index ni $::ms::temp(listbox,processed_indexes) } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            lappend ::ms::temp(listbox,processed_indexes) $index
+                        }
+
+                        incr index -1
+                    }
+                }
+            }
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) [lindex $::ms::temp(listbox,processed_indexes) end]
+
+            # Check if the new 'preselected' index is a selected index.
+            if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+                # Set the active style.
+                {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                # Activate the 'preselected' index.
+                {*}$address activate $::ms::data($w,preselected_index)
+            } else {
+                # Color the new 'preselected' index with the 'preselected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                            -foreground $::ms::data($w,preselectforeground);
+
+                # Set the active style.
+                {*}$address configure -activestyle none
+            }
+
+            # Fire up the selection event.
+            event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+            return ""
+        }
+    }
+}
+
+## ButtonPress_MouseWheel
+#
+# Manage the **B1-MouseWheel** event on the listbox widget by selecting or deselecting the index
+# under the mouse depending on its selection state. It also extends the current selection.
+# Its exact behavior depends on the selection mode currently in effect for the widget.
+#
+# Where:
+#
+# w        Should be the widget's real address involved.
+#
+# amount   Should be an integer that specifies the amount of the movement.
+#          This value is normally delivered by the **%D** binding option (**+120** or **-120**)
+#          of the **B1-MouseWheel** event.
+#
+# x, y     Should be the (x,y) mouse pointer relative coordinates at the time of the event.
+#          These values should be provided by the **%x** and **%y** binding options of the
+#          **B1-MouseWheel** event.
+#
+# It doesn't return anything.
+proc ::ms::listbox::ButtonPress_MouseWheel { w amount x y } {
+    # Check the widget's physical state.
+    switch -- $::ms::current($w,state) {
+        disabled { return "" }
+    }
+
+    # Check if there are items associated to the listbox.
+    switch -- [llength $::ms::current($w,values)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is focussable or not.
+    switch -- [::ms::Is_Focussable $w] {
+        0   { return "" }
+    }
+
+    # Check if there is an ongoing 'Drag' operation.
+    switch -- [info exists ::ms::temp(listbox,drag)] {
+        0   { return "" }
+    }
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false {
+            # Check if there is a vertical scrollbar linked to the widget.
+            switch -- $::ms::current($w,yscrollcommand) {
+                ""  {
+                    # Scroll the innermost scrollable parent with an active vertical scrollbar by 'amount' of units.
+                    # If there are no widget's scrollable parents with an active vertical scrollbar, do nothing.
+                    ::ms::Scroll_Parent_Y $w $amount units
+
+                    return ""
+                }
+            }
+        }
+        true {
+            # Check if the widget's vertical scrollbar is active or not.
+            switch -- $::ms::data($w,scrolly) {
+                off {
+                    # Scroll the innermost scrollable parent with an active vertical scrollbar by 'amount' of units.
+                    # If there are no widget's scrollable parents with an active vertical scrollbar, do nothing.
+                    ::ms::Scroll_Parent_Y $w $amount units
+
+                    return ""
+                }
+            }
+        }
+    }
+
+    # Scroll the widget vertical by 'amount' of units.
+    ::ms::Scroll_Widget_Y $w $amount units
+
+    # Check if the widget is scrollable or not.
+    switch -- $::ms::current($w,scrollable) {
+        false { set address [list interp invokehidden {} $w] }
+        true  { set address [list $w.listbox] }
+    }
+
+    # Get the 'current' index under the mouse pointer.
+    set coords  [string cat "@" $x "," $y]
+    set current [{*}$address index $coords]
+
+    # Get the 'anchor' index.
+    set anchor [{*}$address index anchor]
+
+    # Check the 'selectmode'.
+    switch -- $::ms::current($w,selectmode) {
+        single {
+            # Deselect the current 'anchor' index by coloring it with the 'not selected' colors.
+            {*}$address itemconfigure $anchor -background $::ms::data($w,background) \
+                                              -foreground $::ms::data($w,foreground);
+
+            # Select the 'current' index by coloring it with the 'selected' colors.
+            {*}$address itemconfigure $current -background $::ms::data($w,selectbackground) \
+                                               -foreground $::ms::data($w,selectforeground);
+
+            # Update the selected indexes list.
+            set ::ms::data($w,selected_indexes) [list $current]
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) $current
+
+            # Set the new 'anchor' index.
+            {*}$address selection anchor $::ms::data($w,preselected_index)
+
+            # Set the active style.
+            {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+            # Activate the 'preselected' index.
+            {*}$address activate $::ms::data($w,preselected_index)
+
+            # Fire up the selection event.
+            event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+            return ""
+        }
+        multiple {
+            # Check if the 'anchor' index is included in the processed indexes list.
+            if { $anchor ni $::ms::temp(listbox,processed_indexes) } {
+                # Set the new 'anchor' index.
+                set anchor $current
+                {*}$address selection anchor $anchor
+
+                # Select the 'anchor' index by coloring it with the 'selected' colors.
+                {*}$address itemconfigure $anchor -background $::ms::data($w,selectbackground) \
+                                                  -foreground $::ms::data($w,selectforeground);
+
+                # Update the selected indexes list.
+                lappend ::ms::data($w,selected_indexes) $anchor
+
+                # Update the processed indexes list.
+                # Note that the 'anchor' index must always be the first index in the processed indexes list.
+                set ::ms::temp(listbox,processed_indexes) [linsert $::ms::temp(listbox,processed_indexes) 0 $anchor]
+            }
+
+            # If the current 'preselected' index is not currently selected, color it with the 'not selected' colors.
+            if { $::ms::data($w,preselected_index) ni $::ms::data($w,selected_indexes) } {
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,background) \
+                                                                            -foreground $::ms::data($w,foreground);
+            }
+
+            # Get the 'last' index processed.
+            set last [lindex $::ms::temp(listbox,processed_indexes) end]
+
+            # Check if the 'current' index was already processed or not.
+            if { $current in $::ms::temp(listbox,processed_indexes) } {
+                # Check if the 'current' index is the last index processed.
+                if { $current == $last } {
+                    # The mouse is moving inside the last processed index, nothing to do.
+                    return ""
+                } else {
+                    # Among the indexes that have been processed so far,
+                    # re-process only the ones that are above or below the 'current' index (included).
+                    if { $current > $last } {
+                        ####################################################################################
+                        ##                                                                                ##
+                        ##     RE-PROCESS ONLY THE PROCESSED INDEXES THAT ARE ABOVE THE CURRENT INDEX     ##
+                        ##                                                                                ##
+                        ####################################################################################
+
+                        set index $current
+                        while { $index >= $last } {
+                            # Check if the 'current' index is not also the 'anchor' index.
+                            if { $index != $anchor } {
+                                # Check if 'index' is selected or not.
+                                set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                                switch -- $i {
+                                    -1  {
+                                        ##########################
+                                        ##                      ##
+                                        ##     SELECT INDEX     ##
+                                        ##                      ##
+                                        ##########################
+
+                                        # Select 'index' by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                         -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        lappend ::ms::data($w,selected_indexes) $index
+                                    }
+                                    default {
+                                        ############################
+                                        ##                        ##
+                                        ##     DESELECT INDEX     ##
+                                        ##                        ##
+                                        ############################
+
+                                        # Deselect 'index' by coloring it with the 'not selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                         -foreground $::ms::data($w,foreground);
+
+                                        # Update the selected indexes list.
+                                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                    }
+                                }
+
+                                # Update the processed indexes list.
+                                set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                                switch -- $i {
+                                    -1      {}
+                                    default { set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i] }
+                                }
+                            }
+
+                            incr index -1
+                        }
+                    } else {
+                        ####################################################################################
+                        ##                                                                                ##
+                        ##     RE-PROCESS ONLY THE PROCESSED INDEXES THAT ARE BELOW THE CURRENT INDEX     ##
+                        ##                                                                                ##
+                        ####################################################################################
+
+                        set index $current
+                        while { $index <= $last } {
+                            # Check if the 'current' index is not also the 'anchor' index.
+                            if { $index != $anchor } {
+                                # Check if 'index' is selected or not.
+                                set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                                switch -- $i {
+                                    -1  {
+                                        ##########################
+                                        ##                      ##
+                                        ##     SELECT INDEX     ##
+                                        ##                      ##
+                                        ##########################
+
+                                        # Select 'index' by coloring it with the 'selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                         -foreground $::ms::data($w,selectforeground);
+
+                                        # Update the selected indexes list.
+                                        lappend ::ms::data($w,selected_indexes) $index
+                                    }
+                                    default {
+                                        ############################
+                                        ##                        ##
+                                        ##     DESELECT INDEX     ##
+                                        ##                        ##
+                                        ############################
+
+                                        # Deselect 'index' by coloring it with the 'not selected' colors.
+                                        {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                         -foreground $::ms::data($w,foreground);
+
+                                        # Update the selected indexes list.
+                                        set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                    }
+                                }
+
+                                # Update the processed indexes list.
+                                set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                                switch -- $i {
+                                    -1      {}
+                                    default { set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i] }
+                                }
+                            }
+
+                            incr index
+                        }
+                    }
+                }
+            } else {
+                # Check if the 'anchor' index is above or below the 'current' index.
+                if { $anchor < $current } {
+                    #########################################################
+                    ##                                                     ##
+                    ##     THE ANCHOR INDEX IS ABOVE THE CURRENT INDEX     ##
+                    ##                                                     ##
+                    #########################################################
+
+                    # Among the listbox indexes that have been processed so far,
+                    # re-process only the ones that are above the anchor.
+                    foreach index $::ms::temp(listbox,processed_indexes) {
+                        if { $index < $anchor } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                            set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i]
+                        }
+                    }
+
+                    # Process all the indexes between the 'anchor' index (not included) and the 'current' index (included).
+                    # Note that these indexes have been either never processed or previouly removed from the processed list.
+                    set index [expr { $anchor+1 }]
+                    while { $index <= $current } {
+                        if { $index ni $::ms::temp(listbox,processed_indexes) } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            lappend ::ms::temp(listbox,processed_indexes) $index
+                        }
+
+                        incr index
+                    }
+                } else {
+                    #########################################################
+                    ##                                                     ##
+                    ##     THE ANCHOR INDEX IS BELOW THE CURRENT INDEX     ##
+                    ##                                                     ##
+                    #########################################################
+
+                    # Among the listbox indexes that have been processed so far,
+                    # re-process only the ones that are below the anchor.
+                    foreach index $::ms::temp(listbox,processed_indexes) {
+                        if { $index > $anchor } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            set i [lsearch -exact $::ms::temp(listbox,processed_indexes) $index]
+                            set ::ms::temp(listbox,processed_indexes) [lremove $::ms::temp(listbox,processed_indexes) $i]
+                        }
+                    }
+
+                    # Process all the indexes between the 'anchor' index (not included) and the 'current' index (included).
+                    # Note that these indexes have been either never processed or previouly removed from the processed list.
+                    set index [expr { $anchor-1 }]
+                    while { $index >= $current } {
+                        if { $index ni $::ms::temp(listbox,processed_indexes) } {
+                            # Check if 'index' is selected or not.
+                            set i [lsearch -exact $::ms::data($w,selected_indexes) $index]
+                            switch -- $i {
+                                -1  {
+                                    ##########################
+                                    ##                      ##
+                                    ##     SELECT INDEX     ##
+                                    ##                      ##
+                                    ##########################
+
+                                    # Select 'index' by coloring it with the 'selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,selectbackground) \
+                                                                     -foreground $::ms::data($w,selectforeground);
+
+                                    # Update the selected indexes list.
+                                    lappend ::ms::data($w,selected_indexes) $index
+                                }
+                                default {
+                                    ############################
+                                    ##                        ##
+                                    ##     DESELECT INDEX     ##
+                                    ##                        ##
+                                    ############################
+
+                                    # Deselect 'index' by coloring it with the 'not selected' colors.
+                                    {*}$address itemconfigure $index -background $::ms::data($w,background) \
+                                                                     -foreground $::ms::data($w,foreground);
+
+                                    # Update the selected indexes list.
+                                    set ::ms::data($w,selected_indexes) [lremove $::ms::data($w,selected_indexes) $i]
+                                }
+                            }
+
+                            # Update the processed indexes list.
+                            lappend ::ms::temp(listbox,processed_indexes) $index
+                        }
+
+                        incr index -1
+                    }
+                }
+            }
+
+            # Set the new 'preselected' index.
+            set ::ms::data($w,preselected_index) [lindex $::ms::temp(listbox,processed_indexes) end]
+
+            # Check if the new 'preselected' index is a selected index.
+            if { $::ms::data($w,preselected_index) in $::ms::data($w,selected_indexes) } {
+                # Set the active style.
+                {*}$address configure -activestyle $::ms::current($w,activestyle)
+
+                # Activate the 'preselected' index.
+                {*}$address activate $::ms::data($w,preselected_index)
+            } else {
+                # Color the new 'preselected' index with the 'preselected' colors.
+                {*}$address itemconfigure $::ms::data($w,preselected_index) -background $::ms::data($w,preselectbackground) \
+                                                                            -foreground $::ms::data($w,preselectforeground);
+
+                # Set the active style.
+                {*}$address configure -activestyle none
+            }
+
+            # Fire up the selection event.
+            event generate $::ms::addr($w,widget) <<ListboxSelect>>
+
+            return ""
+        }
+    }
+}
+
+## ButtonRelease
+#
+# Manage the **ButtonRelease 1** event on the listbox widget.
+#
+# It doesn't return anything.
+proc ::ms::listbox::ButtonRelease {} {
+    unset -nocomplain -- ::ms::temp(listbox,drag) \
+                         ::ms::temp(listbox,processed_indexes) \
+                         ::ms::temp(listbox,x,NE) \
+                         ::ms::temp(listbox,y,previous) \
+                         ::ms::temp(listbox,y,SW);
 
     return ""
 }
@@ -6194,7 +8849,7 @@ proc ::ms::listbox::Unselect_All { w } {
 
 ## Scrollbar_ButtonPress
 #
-# Manage the **ButtonPress** event on the widget's internal scrollbars.
+# Manage the **ButtonPress** event on a listbox widget's internal scrollbars.
 #
 # Where:
 #
@@ -6204,7 +8859,7 @@ proc ::ms::listbox::Unselect_All { w } {
 #          the orientation of the scrollbar.
 #
 # x, y     Should be the (x,y) mouse pointer relative coordinates at the time of the event.
-#          These values should be provided by the **ButtonPress** event.
+#          These values should be provided by the **%x** and **%y** binding options of the **ButtonPress** event.
 #
 # It doesn't return anything.
 proc ::ms::listbox::Scrollbar_ButtonPress { w orient x y }  {
@@ -6334,7 +8989,7 @@ proc ::ms::listbox::Scrollbar_ButtonPress { w orient x y }  {
 
 ## Scrollbar_ButtonRelease
 #
-# Manage the **ButtonRelease** event on the widget's internal scrollbars.
+# Manage the **ButtonRelease** event on a listbox widget's internal scrollbars.
 #
 # It doesn't return anything.
 proc ::ms::listbox::Scrollbar_ButtonRelease {} {
@@ -6348,7 +9003,7 @@ proc ::ms::listbox::Scrollbar_ButtonRelease {} {
 
 ## Scrollbar_Drag
 #
-# Manage the **B1-Motion** event on the widget's internal scrollbars.
+# Manage the **B1-Motion** event on a listbox widget's internal scrollbars.
 #
 # Where:
 #
@@ -6358,7 +9013,7 @@ proc ::ms::listbox::Scrollbar_ButtonRelease {} {
 #          the orientation of the scrollbar.
 #
 # x, y     Should be the (x,y) mouse pointer relative coordinates at the time of the event.
-#          These values should be provided by the **B1-Motion** event.
+#          These values should be provided by the **%x** and **%y** binding options of the **B1-Motion** event.
 #
 # It doesn't return anything.
 proc ::ms::listbox::Scrollbar_Drag { w orient x y } {
@@ -6402,7 +9057,7 @@ proc ::ms::listbox::Scrollbar_Drag { w orient x y } {
 
 ## Scrollbar_Update
 #
-# Manage the widget's scrollbars movements and displays.
+# Manage a listbox widget's scrollbars movements and displays.
 #
 # Where:
 #
