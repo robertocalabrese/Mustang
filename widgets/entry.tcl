@@ -2152,7 +2152,7 @@ proc ::ms::entry::Command { window { args "" } } {
 
                     # Safeguard.
                     # Make sure that the 'from' value is not greater than the 'to' value.
-                    if { $::ms::current($w,from) > $::ms::current($w,to) } {
+                    if { $::ms::current($w,from) >= $::ms::current($w,to) } {
                         # Override the 'from' and 'to' values provided, and use the default ones for this datatype.
                         set ::ms::current($w,from) -9
                         set ::ms::current($w,to)    9
@@ -2185,7 +2185,7 @@ proc ::ms::entry::Command { window { args "" } } {
 
                     # Safeguard.
                     # Make sure that the 'from' value is not greater than the 'to' value.
-                    if { $::ms::current($w,from) > $::ms::current($w,to) } {
+                    if { $::ms::current($w,from) >= $::ms::current($w,to) } {
                         # Override the 'from' and 'to' values provided, and use the default ones for this datatype.
                         set ::ms::current($w,from) 0
                         set ::ms::current($w,to)   9
@@ -2204,7 +2204,7 @@ proc ::ms::entry::Command { window { args "" } } {
                     }
 
                     # Make sure that the 'from' value is not greater than the 'to' value.
-                    if { $::ms::current($w,from) > $::ms::current($w,to) } {
+                    if { $::ms::current($w,from) >= $::ms::current($w,to) } {
                         # Override the 'from' and 'to' values provided, and use the default ones for this datatype.
                         set ::ms::current($w,from) 0
                         set ::ms::current($w,to)   9.9
@@ -2216,7 +2216,7 @@ proc ::ms::entry::Command { window { args "" } } {
                 real {
                     # Safeguard.
                     # Make sure that the 'from' value is not greater than the 'to' value.
-                    if { $::ms::current($w,from) > $::ms::current($w,to) } {
+                    if { $::ms::current($w,from) >= $::ms::current($w,to) } {
                         # Override the 'from' and 'to' values provided, and use the default ones for this datatype.
                         set ::ms::current($w,from) -9.9
                         set ::ms::current($w,to)    9.9
@@ -3854,7 +3854,7 @@ proc ::ms::entry::Pathname_Cmd { w cmd args } {
                                 default {
                                     # If the corrected value is different than the current value,
                                     # clear the widget's field, insert the corrected value and position the cursor at the end.
-                                    if { $value ne $args } {
+                                    if { $value ne $::ms::data($w,current_value) } {
                                         interp invokehidden {} $w delete    0 end
                                         interp invokehidden {} $w selection clear
                                         interp invokehidden {} $w insert    0 $value
