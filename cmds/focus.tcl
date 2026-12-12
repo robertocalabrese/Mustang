@@ -608,18 +608,21 @@ proc ::tk_focusNext { window } {
             checkbutton -
             palette     -
             radiobutton {
-                # Collect information about the current window's position among its siblings.
-                set parent   [_winfo parent $current]
-                set children [_winfo children $parent]
-                set index    [lsearch -exact $children $current]
+                while { 1 } {
+                    # Collect information about the current window's position among its siblings.
+                    set parent   [_winfo parent $current]
+                    set children [_winfo children $parent]
+                    set index    [lsearch -exact $children $current]
 
-                # Substitute 'w' with the next widget in its parent children list or
-                # the widget's parent if there are no more child after 'w' in the children list.
-                set last_index [expr { [llength $children]-1 }]
-                if { $index < $last_index } {
-                    set current [lindex $children $index+1]
-                } else {
-                    set current $parent
+                    # Substitute 'w' with the next widget in its parent children list or
+                    # the widget's parent if there are no more child after 'w' in the children list.
+                    set last_index [expr { [llength $children]-1 }]
+                    if { $index < $last_index } {
+                        set current [lindex $children $index+1]
+                        break
+                    } else {
+                        set current [_winfo parent $current]
+                    }
                 }
             }
             default { set current $::ms::addr($w,widget) }
