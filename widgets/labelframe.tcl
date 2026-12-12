@@ -102,9 +102,9 @@
 # **-anchor**                 Specifies where to anchor the labelframe title.
 #                             Allowed values:
 #                                 "ne"     -
-#                                 "e"      --> means 'left'.
+#                                 "e"      --> means 'right'.
 #                                 "nw"     -
-#                                 "w"      --> means 'right'.
+#                                 "w"      --> means 'left'.
 #                                 "ew"     -
 #                                 "we"     -
 #                                 "n"      -
