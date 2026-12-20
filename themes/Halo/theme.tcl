@@ -43,7 +43,7 @@ package provide ttk::theme::Halo 0.1
 set ::ms::metadata(Halo,author)  "Roberto Calabrese a.k.a Kicka"
 set ::ms::metadata(Halo,country) Italy
 set ::ms::metadata(Halo,email)   robertocalabrese75@gmail.com
-set ::ms::metadata(Halo,parent)  clam
+set ::ms::metadata(Halo,engine)  clam
 set ::ms::metadata(Halo,year)    2025
 
 # Check the windowing system.
@@ -735,8 +735,8 @@ namespace eval ttk::theme::Halo {
 
         # Note: The layout is useless because the listbox widget doesn't understand styles, at least not natively.
 
-        # Note: 'borderwidth', 'columns', 'cursor', 'font', justify', 'relief' and 'rows' will not follow any mapping rules.
-        #       They are not supposed to change when the widget state changes.
+        # Note: 'borderwidth', 'columns', 'cursor', 'font', justify', 'relief', 'rows' and 'selectborderwidth' will
+        #       not follow any mapping rules. They are not supposed to change when the widget state changes.
 
         # No layout
 
@@ -756,7 +756,7 @@ namespace eval ttk::theme::Halo {
                                    -selectbackground Accent \
                                   -selectborderwidth 0 \
                                    -selectforeground AccentText \
-                                    -shellbackground White;
+                                    -shellbackground Background;
 
         # Mapping
         style map Listbox          -background [list      focus FieldbackgroundFocus] \
@@ -768,7 +768,6 @@ namespace eval ttk::theme::Halo {
                           -preselectbackground [list      focus Highlight] \
                           -preselectforeground [list      focus HighlightText] \
                              -selectbackground [list      focus Accent] \
-                            -selectborderwidth [list      focus 0] \
                              -selectforeground [list      focus AccentText];
 
         ##################
