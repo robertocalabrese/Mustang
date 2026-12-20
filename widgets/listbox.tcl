@@ -2650,16 +2650,21 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
     #
     # *window* **bbox** *index*
     # *window* **cget** *option*
-    # *window* **configure** ?*option*? ?*value*? ?*option* *value*? ... ?*option* *value*?
+    # *window* **configure**
+    # *window* **configure** *option*
+    # *window* **configure** *option* *value*
+    # *window* **configure** *option* *value* ?*option* *value*? ... ?*option* *value*?
     # *window* **curselection**
     # *window* **delete** *first* *last*
     # *window* **delete** *indexList*
     # *window* **get** *first* *last*
     # *window* **get** *indexList*
-    # *window* **identify** ?**element**? *x* *y*
+    # *window* **identify** *x* *y*
+    # *window* **identify** **element** *x* *y*
     # *window* **index** *index*
     # *window* **insert** *index* *element* ?*element*? ... ?*element*?
-    # *window* **instate** *statespec* ?*script*?
+    # *window* **instate** *statespec*
+    # *window* **instate** *statespec* *script*
     # *window* **nearest** *y*
     # *window* **scan** **mark** *x* *y*
     # *window* **scan** **dragto** *x* *y*
@@ -2670,7 +2675,8 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
     # *window* **selection** **set** *first* *last*
     # *window* **selection** **set** *indexList*
     # *window* **size**
-    # *window* **state** ?*statespec*?
+    # *window* **state**
+    # *window* **state** *statespec*
     # *window* **style**
     # *window* **xview**
     # *window* **xview** **moveto** *fraction*
