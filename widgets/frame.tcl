@@ -4960,7 +4960,7 @@ proc ::ms::frame::Destroy { w } {
             }
 
             # Destroy the bindings for the widget's real address in its related toplevel.
-            ::ms::Clean_Up $w
+            ::ms::Traverse_CleanUp $w
         }
     }
 
