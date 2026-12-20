@@ -2272,7 +2272,7 @@ proc ::ms::Init {} {
     set ::ms::data(colorchooser,scale)                  [expr { 100.0/360.0 }]
 
     # Check that the colorbox circle marker radius is an even number.
-    set radius [::ms::Convert_Measure 3m]
+    set radius [::ms::Convert_Measure 7p]
     switch -- [expr { $radius%2 }] {
         0       { set ::ms::data(colorchooser,circle,radius) $radius }
         default { set ::ms::data(colorchooser,circle,radius) [expr { $radius+1 }] }
@@ -2759,7 +2759,7 @@ proc ::ms::Check_And_React { name1 name2 op } {
 #            The allowed color types are:
 #
 #               **hexadecimal colors**  --> These colors needs to be specified at **8** bits, without an *alpha* channel (transparency),
-#                                           in shortform (three hexadecimals) or longform (six hexadecimals), with or without the **#**.
+#                                           in shortform (one or three hexadecimals) or longform (six hexadecimals), with or without the **#**.
 #
 #                                           In this form, the list should have only one element, the color to validate.
 #
@@ -2769,6 +2769,10 @@ proc ::ms::Check_And_React { name1 name2 op } {
 #                                           Note: Hexadecimal colors are case insensitive.
 #
 #                                           Some examples:
+#
+#                                                "F"               --> The hexadecimal color is "F".
+#
+#                                                                      The hexadecimal color is translated to '#ffffff'.
 #
 #                                                "#FFF"            --> The hexadecimal color is "#FFF".
 #
