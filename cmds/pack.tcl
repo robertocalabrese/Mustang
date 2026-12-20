@@ -434,7 +434,7 @@ proc ::ms::pack::Command { args } {
                             foreach w $addresses {
                                 # Check if 'w' is a scrollable widget.
                                 if { $w in $::ms::addr(megawidgets,scrollable) } {
-                                    # If its classtype is a canvas, listbox, scrollbar, text or treeview widgets, update its scrollbar if needed.
+                                    # If 'w' classtype is canvas, listbox, scrollbar, text or treeview, update its scrollbar if needed.
                                     # The listbox, scrollbar and treeview widgets are not containers, their scrollbars update needs to be launched
                                     # the moment they are positioned on screen.
                                     # For safeguarding we will do the same for canvas and text widgets because even if they are containers,
@@ -744,13 +744,11 @@ proc ::ms::pack::Command { args } {
             } on error { errortext errorcode } {
                 ::ms::Error "$errortext" $caller_info
             } on ok {} {
-                # Note: The 'pack info' command returns an option/value list that
-                #       will always contain the '-in' option at index '0'.
-
+                # Check each address that have been packed.
                 foreach w $addresses {
                     # Check if 'w' is a scrollable widget.
                     if { $w in $::ms::addr(megawidgets,scrollable) } {
-                        # If its classtype is a canvas, listbox, scrollbar, text or treeview widgets, update its scrollbar if needed.
+                        # If 'w' classtype is canvas, listbox, scrollbar, text or treeview, update its scrollbar if needed.
                         # The listbox, scrollbar and treeview widgets are not containers, their scrollbars update needs to be launched
                         # the moment they are positioned on screen.
                         # For safeguarding we will do the same for canvas and text widgets because even if they are containers,
