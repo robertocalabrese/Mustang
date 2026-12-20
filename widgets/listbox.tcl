@@ -3529,9 +3529,6 @@ proc ::ms::listbox::Pathname_Cmd { w cmd args } {
                                 }
                             }
 
-                            # Initialize the new selected indexes list.
-                            set new_selected_indexes [list ]
-
                             # Check if the new selected indexes list is empty.
                             # If so, select the first index.
                             switch -- [llength $new_selected_indexes] {
