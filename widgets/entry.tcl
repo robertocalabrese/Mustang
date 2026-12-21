@@ -3702,7 +3702,8 @@ proc ::ms::entry::Pathname_Cmd { w cmd args } {
             # *window* **set** *value*
             switch -- [llength $args] {
                 1   {
-                    set value [string trim $args]
+                    # Trasform value into a string.
+                    set value [string trim [join $args]]
 
                     # Check the widget's physical state.
                     switch -- $::ms::current($w,state) {
@@ -3868,13 +3869,13 @@ proc ::ms::entry::Pathname_Cmd { w cmd args } {
                     # Set the widget's dynamic state as '!invalid'.
                     interp invokehidden {} $w state [list !invalid]
 
-                    # If the current value is different than the previous registered one, register it
-                    # and launch the external procedure provided, if any.
-                    if { $value ne $::ms::data($w,current_value) } {
-                        set ::ms::data($w,current_value) $value
+                    ## If the current value is different than the previous registered one, register it
+                    ## and launch the external procedure provided, if any.
+                    #if { $value ne $::ms::data($w,current_value) } {
+                    #    set ::ms::data($w,current_value) $value
 
-                        ::ms::Execute_Widget_Cmd $w
-                    }
+                    #    ::ms::Execute_Widget_Cmd $w
+                    #}
 
                     return ""
                 }
