@@ -6305,4 +6305,173 @@ proc ::ms::Companding { channel { op normal } } {
     return $channel
 }
 
+## HSB_RGB
+#
+# Transform **HSB** colors into **RGB** colors.
+#
+# Where:
+#
+# hue,
+# saturation,
+# brightness   Should be the channels of the **HSB** color to convert.
+#              The **HSB** color needs to be represented by 3 channels values in the following order and ranges:
+#                 H --> Hue        [0,360.0[ or 'UNDEF' for gray colors (meaning 'undefined')
+#                 S --> Saturation [0,100.0]
+#                 B --> Brightness [0,100.0]
+#
+#              Note that for hues, '360.0' is not included.
+#
+# Return a list containing the resulting **RGB** color channels.
+# The **RGB** color will be represented by 3 channels values in the following order and ranges:
+#   R --> red   [0,255]
+#   G --> green [0,255]
+#   B --> blue  [0,255]
+proc ::ms::HSB_RGB { hue saturation brightness } {
+    # Some pre-computation have been made in order to increase the performance:
+    #   6 / 360 = 0.016666666666666666
+    #   1 / 100 = 0.01
+
+    set s [expr { $saturation*0.01 }]; # range [0,1.0]
+    set b [expr { $brightness*0.01 }]; # range [0,1.0]
+
+    # Transform 'hue' in sixtieths [0,6.0[.
+    # Note that '6.0' is not included.
+    set h [expr { $hue*0.016666666666666666 }]
+
+    # Compute the hue sector [0,5].
+    set sector [expr { int(floor($h)) }]
+
+    # Compute the fractional part of the hue sector [0,1.0[.
+    # Note that '1.0' is not included.
+    set f [expr { $h-$sector }]
+
+    # Check if 'sector' is an even number.
+    switch -- $sector {
+        0   -
+        2   -
+        4   { set f [expr { 1.0-$f }] }
+    }
+
+    # Compute 'm' and 'n'.
+    set m [expr { $b*(1.0-$s) }]
+    set n [expr { $b*(1.0-($f*$s)) }]
+
+    # Compute the 'rgb' channels [0,1.0].
+    switch -- $sector {
+        0   {
+            # hue < 60.0
+
+            set r $b
+            set g $n
+            set b $m
+        }
+        1   {
+            # hue < 120.0
+
+            set r $n
+            set g $b
+            set b $m
+        }
+        2   {
+            # hue < 180.0
+
+            set r $m
+            set g $b
+            set b $n
+        }
+        3   {
+            # hue < 240.0
+
+            set r $m
+            set g $n
+            set b $b
+        }
+        4   {
+            # hue < 300.0
+
+            set r $n
+            set g $m
+            set b $b
+        }
+        5   {
+            # hue < 360.0
+
+            set r $b
+            set g $m
+            set b $n
+        }
+    }
+
+    # Trasform the resulting 'rgb' channels [0,1.0] into 'RGB' channels [0,255].
+    set red   [expr { round($r*255.0) }]
+    set green [expr { round($g*255.0) }]
+    set blue  [expr { round($b*255.0) }]
+
+    return [list $red $green $blue]
+}
+
+## RGB_HSB
+#
+# Transform **RGB** colors into **HSB** colors.
+#
+# Where:
+#
+# red,
+# green,
+# blue     Should be the channels of the **RGB** color to convert.
+#          The **RGB** color needs to be represented by 3 channels values in the following order and ranges:
+#             R --> red   [0,255]
+#             G --> green [0,255]
+#             B --> blue  [0,255]
+#
+# Return a list containing the resulting **HSB** color channels.
+# The **HSB** color will be represented by 3 channels values in the following order and ranges:
+#   H --> Hue        [0,360.0[
+#   S --> Saturation [0,100.0]
+#   B --> Brightness [0,100.0]
+#
+# Note that for hues, '360.0' is not included.
+proc ::ms::RGB_HSB { red green blue } {
+    # Trasform every 'RGB' channels [0,255] provided into 'rgb' channels [0,1.0].
+    set r [expr { $red*0.00392156862745098   }]
+    set g [expr { $green*0.00392156862745098 }]
+    set b [expr { $blue*0.00392156862745098  }]
+
+    if { $r == $g && $r == $b } {
+        # It's a gray.
+        return [list 0 0 [expr { $r*100.0 }]]
+    } else {
+        set min  [expr { min($r,$g,$b) }]
+        set max  [expr { max($r,$g,$b) }]
+        set diff [expr { $max-$min }]
+
+        # Compute the brightness [0,100.0].
+        set brightness [expr { $max*100.0 }]
+
+        # Compute the saturation [0,100.0].
+        set saturation [expr { ($diff/$max)*100.0 }]
+
+        # Compute the hue [0,360.0[.
+        # Note that 360.0 is not included.
+        if { $r == $max } {
+            set segment [expr { ($g-$b)/$diff }]
+            if { $segment < 0 } {
+                set hue [expr { (6.0+$segment)*60.0 }]
+            } else {
+                # segment >= 0
+                set hue [expr { $segment*60.0 }]
+            }
+        } elseif { $g == $max } {
+            set segment [expr { ($b-$r)/$diff }]
+            set hue     [expr { (2.0+$segment)*60.0 }]
+        } else {
+            # b = max
+            set segment [expr { ($r-$g)/$diff }]
+            set hue     [expr { (4.0+$segment)*60.0 }]
+        }
+    }
+
+    return [list $hue $saturation $brightness]
+}
+
 #*EOF*
