@@ -88,7 +88,7 @@ proc ::ms::dialog::Command { args } {
     #
 
     # Safeguard.
-    unset -nocomplain -- ::wait_for_the_user_choice
+    unset -nocomplain ::wait_for_the_user_choice
 
     # Get the current focus widget.
     set current_focus [_focus]
@@ -122,9 +122,9 @@ proc ::ms::dialog::Command { args } {
                                                      ::ms::data(colorchooser,blue);
 
                     # Transform the RGB channels [0,255] into HSB channels.
-                    set HSB [::ms::dialog::color::RGB_HSB $::ms::data(colorchooser,red) \
-                                                          $::ms::data(colorchooser,green) \
-                                                          $::ms::data(colorchooser,blue)];
+                    set HSB [::ms::RGB_HSB $::ms::data(colorchooser,red) \
+                                           $::ms::data(colorchooser,green) \
+                                           $::ms::data(colorchooser,blue)];
 
                     set hue        [ expr { round([lindex $HSB 0]) }]
                     set saturation [ expr { round([lindex $HSB 1]) }]
@@ -162,14 +162,14 @@ proc ::ms::dialog::Command { args } {
                     # Set the bordercolor for the preview circle widget.
                     set ::ms::data(colorchooser,bordercolor) [::ms::Black_Or_White $hexadecimal]
 
-                    # Launch the color chooser window maker.
+                    # Launch the colorchooser window maker.
                     ::ms::dialog::color::WM $parent_toplevel
 
                     # Waiting for the '::wait_for_the_user_choice' setting.
                     vwait ::wait_for_the_user_choice
 
-                    # Destroy the color chooser window.
-                    _destroy .colorchooser
+                    # Withdraw the colorchooser window.
+                    _wm withdraw .colorchooser
 
                     # Re-establish the original focus widget.
                     _focus -force $current_focus
@@ -183,7 +183,64 @@ proc ::ms::dialog::Command { args } {
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
         }
-        font    { set result [::ms::dialog::Font_Chooser  $args] }
+        font {
+            set font [lindex $args 0]
+            if { $font ni [_font names] } {
+                ::ms::Error "Invalid font, '$font'." $caller_info
+            }
+
+            # Retrieve the font data.
+            set fontdata   [_font configure $font]
+            set family     [lindex $fontdata 1]
+            set size       [lindex $fontdata 3]
+            set weight     [lindex $fontdata 5]
+            set slant      [lindex $fontdata 7]
+            set underline  [lindex $fontdata 9]
+            set overstrike [lindex $fontdata 11]
+
+            # Get the font style.
+            switch -- $weight {
+                normal {
+                    switch -- $slant {
+                        roman  { set style "Regular" }
+                        italic { set style "Italic" }
+                    }
+                }
+                default {
+                    switch -- $slant {
+                        roman  { set style "Bold" }
+                        italic { set style "Bold Italic" }
+                    }
+                }
+            }
+
+            # Set the preview font.
+            font create FontChooser_Preview     -family $family \
+                                            -overstrike $overstrike \
+                                                  -size $size \
+                                                 -slant $slant \
+                                             -underline $underline \
+                                                -weight $weight;
+
+            # Register the font data.
+            set ::ms::data(fontchooser,family)     $family
+            set ::ms::data(fontchooser,overstrike) $overstrike
+            set ::ms::data(fontchooser,size)       $size
+            set ::ms::data(fontchooser,style)      $style
+            set ::ms::data(fontchooser,underline)  $underline
+
+            # Launch the font chooser window maker.
+            ::ms::dialog::font::WM $parent_toplevel
+
+            # Waiting for the '::wait_for_the_user_choice' setting.
+            vwait ::wait_for_the_user_choice
+
+            # Destroy the font chooser window.
+            _destroy .fontchooser
+
+            # Re-establish the original focus widget.
+            _focus -force $current_focus
+        }
         print   { set result [::ms::dialog::Print         $args] }
         modal   { set result [::ms::dialog::Modal         $args] }
         open    { set result [::ms::dialog::Open          $args] }
