@@ -79,545 +79,572 @@ namespace eval ::ms::dialog::color {}
 #
 # It doesn't return anything.
 proc ::ms::dialog::color::WM { parent_toplevel } {
-    toplevel .colorchooser     -class Toplevel \
-                               -cmenu {} \
-                              -height 0 \
-                             -padding [list 2] \
-                               -style Toplevel \
-                           -takefocus 0 \
-                               -title "Choose a color" \
-                               -width 0;
+    # Note: We will implement an Hide/Show strategy.
 
-    canvas .colorchooser.colorbox -closeenough 1.0 \
-                                        -cmenu {} \
-                                      -confine 1 \
-                                       -height 360 \
-                                       -relief sunken \
-                                   -scrollable false \
-                                        -state normal \
-                                    -takefocus 0 \
-                                        -width 360;
-
-    canvas .colorchooser.hue_bar -closeenough 1.0 \
+    # Check if the 'colorchooser' window was already created.
+    switch -- [_winfo exists .colorchooser] {
+        0   {
+            # Create the 'colorchooser' window.
+            toplevel .colorchooser     -class Toplevel \
                                        -cmenu {} \
-                                     -confine 1 \
-                                      -height 360 \
-                                      -relief sunken \
-                                  -scrollable false \
-                                       -state normal \
+                                      -height 0 \
+                                     -padding [list 2] \
+                                       -style Toplevel \
                                    -takefocus 0 \
-                                       -width 20;
+                                       -title "Choose a color" \
+                                       -width 0;
 
-    canvas .colorchooser.triangle_marker_trough -closeenough 1.0 \
-                                                      -cmenu {} \
-                                                    -confine 1 \
-                                                     -height [expr { 360+$::ms::data(colorchooser,triangle_marker,height) }] \
-                                                     -relief flat \
-                                                 -scrollable false \
-                                                      -state normal \
-                                                  -takefocus 0 \
-                                                      -width [expr { $::ms::data(colorchooser,triangle_marker,width)+1 }];
+            # Check the windowing system.
+            switch -- $::ms::data(windowingsystem) {
+                x11 { _wm attributes .colorchooser -type dialog }
+            }
 
-    frame .colorchooser.preview_box  -background $::ms::data(colorchooser,hexadecimal) \
-                                    -bordercolor $::ms::data(colorchooser,bordercolor) \
-                                    -borderwidth 1 \
-                                          -class Frame \
-                                          -cmenu {} \
-                                         -height 12m \
-                                        -padding [list 0] \
-                                         -relief flat \
-                                     -scrollable false \
-                                      -takefocus 0 \
-                                          -width 20m;
+            _wm attributes .colorchooser -topmost 1
+            _wm group      .colorchooser $parent_toplevel
+            _wm transient  .colorchooser $parent_toplevel
+            _wm resizable  .colorchooser 0 0
+            _wm protocol   .colorchooser WM_DELETE_WINDOW [list ::ms::dialog::color:Button "cancel"]
+            _wm withdraw   .colorchooser
 
-    button .colorchooser.ok_button -charwidth 8 \
-                                       -class TButton \
-                                     -command [list ::ms::dialog::color:Button "ok"] \
-                                    -compound none \
-                                     -default normal \
-                                        -font NormalFont \
-                                       -image {} \
-                                     -padding [list 2p 4p 2p 4p] \
-                                       -state normal \
-                                       -style TButton \
-                                   -takefocus 1 \
-                                        -text "Ok" \
-                                   -underline -1;
+            ##########################################
+            ##                                      ##
+            ##     ADD THE COLORCHOOSER WIDGETS     ##
+            ##                                      ##
+            ##########################################
 
-    button .colorchooser.cancel_button -charwidth 8 \
-                                           -class TButton \
-                                         -command [list ::ms::dialog::color:Button "cancel"] \
-                                        -compound none \
-                                         -default normal \
-                                            -font NormalFont \
-                                           -image {} \
-                                         -padding [list 2p 4p 2p 4p] \
-                                           -state normal \
-                                           -style TButton \
-                                       -takefocus 1 \
-                                            -text "Cancel" \
-                                       -underline -1;
-
-    frame .colorchooser.spacer      -class Frame \
-                                    -cmenu {} \
-                                   -height 10p \
-                                  -padding [list 0] \
-                                   -relief flat \
-                               -scrollable false \
-                                -takefocus 0 \
-                                    -width 50p;
-
-    label .colorchooser.red_label       -anchor w \
-                                     -charwidth 3 \
-                                         -class TLabel \
-                                         -cmenu {} \
-                                      -compound none \
-                                          -font NormalFont \
-                                         -image {} \
-                                       -justify left \
-                                       -padding [list 0 0] \
-                                        -relief flat \
-                                         -state normal \
-                                         -style TLabel \
-                                     -takefocus 0 \
-                                          -text "R" \
-                                  -textvariable {} \
-                                     -underline -1 \
-                                    -wraplength 0;
-
-    spinbox .colorchooser.red_value        -charwidth 4 \
-                                               -class TSpinbox \
-                                               -cmenu {} \
-                                             -command [list ::ms::dialog::color::RGB] \
-                                            -datatype posinteger \
-                                     -exportselection 0 \
-                                                -font NormalFont \
-                                                -from 0 \
-                                           -increment 1 \
-                                           -maxlength enabled \
-                                         -placeholder "" \
-                                               -state normal \
-                                               -style TSpinbox \
-                                           -takefocus 1 \
-                                                  -to 255;
-
-    label .colorchooser.green_label       -anchor w \
-                                       -charwidth 3 \
-                                           -class TLabel \
-                                           -cmenu {} \
-                                        -compound none \
-                                            -font NormalFont \
-                                           -image {} \
-                                         -justify left \
-                                         -padding [list 0 0] \
-                                          -relief flat \
-                                           -state normal \
-                                           -style TLabel \
-                                       -takefocus 0 \
-                                            -text "G" \
-                                    -textvariable {} \
-                                       -underline -1 \
-                                      -wraplength 0;
-
-    spinbox .colorchooser.green_value       -charwidth 4 \
-                                                -class TSpinbox \
+            canvas .colorchooser.colorbox -closeenough 1.0 \
                                                 -cmenu {} \
-                                              -command [list ::ms::dialog::color::RGB] \
-                                             -datatype posinteger \
-                                      -exportselection 1 \
-                                                 -font NormalFont \
-                                                 -from 0 \
-                                            -increment 1 \
-                                            -maxlength enabled \
-                                          -placeholder "" \
+                                              -confine 1 \
+                                               -height 360 \
+                                               -relief sunken \
+                                           -scrollable false \
                                                 -state normal \
-                                                -style TSpinbox \
-                                            -takefocus 1 \
-                                                   -to 255;
-
-    label .colorchooser.blue_label       -anchor w \
-                                      -charwidth 3 \
-                                          -class TLabel \
-                                          -cmenu {} \
-                                       -compound none \
-                                           -font NormalFont \
-                                          -image {} \
-                                        -justify left \
-                                        -padding [list 0 0] \
-                                         -relief flat \
-                                          -state normal \
-                                          -style TLabel \
-                                      -takefocus 0 \
-                                           -text "B" \
-                                   -textvariable {} \
-                                      -underline -1 \
-                                     -wraplength 0;
-
-    spinbox .colorchooser.blue_value       -charwidth 4 \
-                                               -class TSpinbox \
-                                               -cmenu {} \
-                                             -command [list ::ms::dialog::color::RGB] \
-                                            -datatype posinteger \
-                                     -exportselection 1 \
-                                                -font NormalFont \
-                                                -from 0 \
-                                           -increment 1 \
-                                           -maxlength enabled \
-                                         -placeholder "" \
-                                               -state normal \
-                                               -style TSpinbox \
-                                           -takefocus 1 \
-                                                  -to 255;
-
-    label .colorchooser.hue_label       -anchor w \
-                                     -charwidth 3 \
-                                         -class TLabel \
-                                         -cmenu {} \
-                                      -compound none \
-                                          -font NormalFont \
-                                         -image {} \
-                                       -justify left \
-                                       -padding [list 0 0] \
-                                        -relief flat \
-                                         -state normal \
-                                         -style TLabel \
-                                     -takefocus 0 \
-                                          -text "H" \
-                                  -textvariable {} \
-                                     -underline -1 \
-                                    -wraplength 0;
-
-    spinbox .colorchooser.hue_value       -charwidth 4 \
-                                              -class TSpinbox \
-                                              -cmenu {} \
-                                            -command [list ::ms::dialog::color::HSB] \
-                                           -datatype posinteger \
-                                    -exportselection 0 \
-                                               -font NormalFont \
-                                               -from 0 \
-                                          -increment 1 \
-                                          -maxlength enabled \
-                                            -padding [list 6p 3p] \
-                                        -placeholder "" \
-                                              -state normal \
-                                              -style TSpinbox \
-                                          -takefocus 1 \
-                                                 -to 359;
-
-    label .colorchooser.saturation_label       -anchor w \
-                                            -charwidth 3 \
-                                                -class TLabel \
-                                                -cmenu {} \
-                                             -compound none \
-                                                 -font NormalFont \
-                                                -image {} \
-                                              -justify left \
-                                              -padding [list 0 0] \
-                                               -relief flat \
-                                                -state normal \
-                                                -style TLabel \
                                             -takefocus 0 \
-                                                 -text "S" \
-                                         -textvariable {} \
-                                            -underline -1 \
-                                           -wraplength 0;
+                                                -width 360;
 
-    spinbox .colorchooser.saturation_value       -charwidth 4 \
-                                                     -class TSpinbox \
-                                                     -cmenu {} \
-                                                   -command [list ::ms::dialog::color::HSB] \
-                                                  -datatype posinteger \
-                                           -exportselection 0 \
-                                                      -font NormalFont \
-                                                      -from 0 \
-                                                 -increment 1 \
-                                                 -maxlength enabled \
-                                                   -padding [list 6p 3p] \
-                                               -placeholder "" \
-                                                     -state normal \
-                                                     -style TSpinbox \
-                                                 -takefocus 1 \
-                                                        -to 100;
+            canvas .colorchooser.hue_bar -closeenough 1.0 \
+                                               -cmenu {} \
+                                             -confine 1 \
+                                              -height 360 \
+                                              -relief sunken \
+                                          -scrollable false \
+                                               -state normal \
+                                           -takefocus 0 \
+                                               -width 20;
 
-    label .colorchooser.brightness_label       -anchor w \
-                                            -charwidth 3 \
-                                                -class TLabel \
-                                                -cmenu {} \
-                                             -compound none \
-                                                 -font NormalFont \
-                                                -image {} \
-                                              -justify left \
-                                              -padding [list 0 0] \
-                                               -relief flat \
-                                                -state normal \
-                                                -style TLabel \
-                                            -takefocus 0 \
-                                                 -text "B" \
-                                         -textvariable {} \
-                                            -underline -1 \
-                                           -wraplength 0;
+            canvas .colorchooser.triangle_marker_trough -closeenough 1.0 \
+                                                              -cmenu {} \
+                                                            -confine 1 \
+                                                             -height [expr { 360+$::ms::data(colorchooser,triangle_marker,height) }] \
+                                                             -relief flat \
+                                                         -scrollable false \
+                                                              -state normal \
+                                                          -takefocus 0 \
+                                                              -width [expr { $::ms::data(colorchooser,triangle_marker,width)+1 }];
 
-    spinbox .colorchooser.brightness_value       -charwidth 4 \
-                                                     -class TSpinbox \
-                                                     -cmenu {} \
-                                                   -command [list ::ms::dialog::color::HSB] \
-                                                  -datatype posinteger \
-                                           -exportselection 0 \
-                                                      -font NormalFont \
-                                                      -from 0 \
-                                                 -increment 1 \
-                                                 -maxlength enabled \
-                                                   -padding [list 6p 3p] \
-                                               -placeholder "" \
-                                                     -state normal \
-                                                     -style TSpinbox \
-                                                 -takefocus 1 \
-                                                        -to 100;
+            # Check the 'scale factor'.
+            if { $::ms::scalefactor != 100.0 } {
+                set scale  [expr { $::ms::scalefactor/100.0 }]
+                set width  [expr { int(52*$scale) }]
+                set height [expr { int(32*$scale) }]
+            } else {
+                set width  52
+                set height 32
+            }
 
-    label .colorchooser.hex_label       -anchor w \
-                                     -charwidth 3 \
-                                         -class TLabel \
-                                         -cmenu {} \
-                                      -compound none \
-                                          -font NormalFont \
-                                         -image {} \
-                                       -justify left \
-                                       -padding [list 0 0] \
-                                        -relief flat \
-                                         -state normal \
-                                         -style TLabel \
-                                     -takefocus 0 \
-                                          -text "#" \
-                                  -textvariable {} \
-                                     -underline -1 \
-                                    -wraplength 0;
+            frame .colorchooser.preview_box  -background $::ms::data(colorchooser,hexadecimal) \
+                                            -bordercolor $::ms::data(colorchooser,bordercolor) \
+                                            -borderwidth 1 \
+                                                  -class Frame \
+                                                  -cmenu {} \
+                                                 -height $height \
+                                                -padding [list 0] \
+                                                 -relief flat \
+                                             -scrollable false \
+                                              -takefocus 0 \
+                                                  -width $width;
 
-    entry .colorchooser.hex_value       -charwidth 7 \
-                                            -class TEntry \
+            button .colorchooser.ok_button -charwidth 8 \
+                                               -class TButton \
+                                             -command [list ::ms::dialog::color:Button "ok"] \
+                                            -compound none \
+                                             -default normal \
+                                                -font NormalFont \
+                                               -image {} \
+                                             -padding [list 2p 4p 2p 4p] \
+                                               -state normal \
+                                               -style TButton \
+                                           -takefocus 1 \
+                                                -text "Ok" \
+                                           -underline -1;
+
+            button .colorchooser.cancel_button -charwidth 8 \
+                                                   -class TButton \
+                                                 -command [list ::ms::dialog::color:Button "cancel"] \
+                                                -compound none \
+                                                 -default normal \
+                                                    -font NormalFont \
+                                                   -image {} \
+                                                 -padding [list 2p 4p 2p 4p] \
+                                                   -state normal \
+                                                   -style TButton \
+                                               -takefocus 1 \
+                                                    -text "Cancel" \
+                                               -underline -1;
+
+            frame .colorchooser.spacer      -class Frame \
                                             -cmenu {} \
-                                          -command [list ::ms::dialog::color::Hexadecimal] \
-                                         -datatype hex \
-                                  -exportselection 1 \
-                                             -font NormalFont \
-                                             -hash disabled \
-                                          -justify left \
-                                        -maxlength enabled \
-                                          -padding [list 6p 3p] \
-                                      -placeholder "" \
-                                             -show {} \
-                                            -state normal \
-                                            -style TEntry \
-                                        -takefocus 1;
+                                           -height 10p \
+                                          -padding [list 0] \
+                                           -relief flat \
+                                       -scrollable false \
+                                        -takefocus 0 \
+                                            -width 50p;
 
-    ##########################################################
-    ##                                                      ##
-    ##     CREATE AND POSITION THE COLOR CHOOSER IMAGES     ##
-    ##                                                      ##
-    ##########################################################
+            label .colorchooser.red_label       -anchor w \
+                                             -charwidth 3 \
+                                                 -class TLabel \
+                                                 -cmenu {} \
+                                              -compound none \
+                                                  -font NormalFont \
+                                                 -image {} \
+                                               -justify left \
+                                               -padding [list 0 0] \
+                                                -relief flat \
+                                                 -state normal \
+                                                 -style TLabel \
+                                             -takefocus 0 \
+                                                  -text "R" \
+                                          -textvariable {} \
+                                             -underline -1 \
+                                            -wraplength 0;
 
-    .colorchooser.colorbox create   image 0 0 \
-                                   -image $::ms::data(colorchooser,$::ms::data(colorchooser,hue),image) \
-                                  -anchor nw \
-                                    -tags colorbox;
+            spinbox .colorchooser.red_value        -charwidth 4 \
+                                                       -class TSpinbox \
+                                                       -cmenu {} \
+                                                     -command [list ::ms::dialog::color::RGB] \
+                                                    -datatype posinteger \
+                                             -exportselection 0 \
+                                                        -font NormalFont \
+                                                        -from 0 \
+                                                   -increment 1 \
+                                                   -maxlength enabled \
+                                                 -placeholder "" \
+                                                       -state normal \
+                                                       -style TSpinbox \
+                                                   -takefocus 1 \
+                                                          -to 255;
 
-    .colorchooser.hue_bar create   image 0 0 \
-                                  -image $::ms::data(colorchooser,hue_bar,image) \
-                                 -anchor nw \
-                                   -tags hue_bar;
+            label .colorchooser.green_label       -anchor w \
+                                               -charwidth 3 \
+                                                   -class TLabel \
+                                                   -cmenu {} \
+                                                -compound none \
+                                                    -font NormalFont \
+                                                   -image {} \
+                                                 -justify left \
+                                                 -padding [list 0 0] \
+                                                  -relief flat \
+                                                   -state normal \
+                                                   -style TLabel \
+                                               -takefocus 0 \
+                                                    -text "G" \
+                                            -textvariable {} \
+                                               -underline -1 \
+                                              -wraplength 0;
 
-    .colorchooser.triangle_marker_trough create   image 1 0 \
-                                                 -image marker \
-                                                -anchor nw \
-                                                  -tags triangle_marker;
+            spinbox .colorchooser.green_value       -charwidth 4 \
+                                                        -class TSpinbox \
+                                                        -cmenu {} \
+                                                      -command [list ::ms::dialog::color::RGB] \
+                                                     -datatype posinteger \
+                                              -exportselection 1 \
+                                                         -font NormalFont \
+                                                         -from 0 \
+                                                    -increment 1 \
+                                                    -maxlength enabled \
+                                                  -placeholder "" \
+                                                        -state normal \
+                                                        -style TSpinbox \
+                                                    -takefocus 1 \
+                                                           -to 255;
 
-    #############################################
-    ##                                         ##
-    ##     CREATE AND POSITION THE MARKERS     ##
-    ##                                         ##
-    #############################################
+            label .colorchooser.blue_label       -anchor w \
+                                              -charwidth 3 \
+                                                  -class TLabel \
+                                                  -cmenu {} \
+                                               -compound none \
+                                                   -font NormalFont \
+                                                  -image {} \
+                                                -justify left \
+                                                -padding [list 0 0] \
+                                                 -relief flat \
+                                                  -state normal \
+                                                  -style TLabel \
+                                              -takefocus 0 \
+                                                   -text "B" \
+                                           -textvariable {} \
+                                              -underline -1 \
+                                             -wraplength 0;
 
-    # Trasform the 'saturation' and 'brightness' values into coordinates upon the colorbox image.
-    set saturation [expr { round(360-$::ms::data(colorchooser,saturation)*3.6) }]
-    set brightness [expr { round($::ms::data(colorchooser,brightness)*3.6) }]
+            spinbox .colorchooser.blue_value       -charwidth 4 \
+                                                       -class TSpinbox \
+                                                       -cmenu {} \
+                                                     -command [list ::ms::dialog::color::RGB] \
+                                                    -datatype posinteger \
+                                             -exportselection 1 \
+                                                        -font NormalFont \
+                                                        -from 0 \
+                                                   -increment 1 \
+                                                   -maxlength enabled \
+                                                 -placeholder "" \
+                                                       -state normal \
+                                                       -style TSpinbox \
+                                                   -takefocus 1 \
+                                                          -to 255;
 
-    # Compute the NW (x1,y1) and SE (x2,y2) corners coordinates upon the colorbox image of the
-    # square containing the circle marker.
-    set x1 [expr { $brightness-$::ms::data(colorchooser,circle,radius) }]
-    set y1 [expr { $saturation-$::ms::data(colorchooser,circle,radius) }]
+            label .colorchooser.hue_label       -anchor w \
+                                             -charwidth 3 \
+                                                 -class TLabel \
+                                                 -cmenu {} \
+                                              -compound none \
+                                                  -font NormalFont \
+                                                 -image {} \
+                                               -justify left \
+                                               -padding [list 0 0] \
+                                                -relief flat \
+                                                 -state normal \
+                                                 -style TLabel \
+                                             -takefocus 0 \
+                                                  -text "H" \
+                                          -textvariable {} \
+                                             -underline -1 \
+                                            -wraplength 0;
 
-    set x2 [expr { $brightness+$::ms::data(colorchooser,circle,radius) }]
-    set y2 [expr { $saturation+$::ms::data(colorchooser,circle,radius) }]
+            spinbox .colorchooser.hue_value       -charwidth 4 \
+                                                      -class TSpinbox \
+                                                      -cmenu {} \
+                                                    -command [list ::ms::dialog::color::HSB] \
+                                                   -datatype posinteger \
+                                            -exportselection 0 \
+                                                       -font NormalFont \
+                                                       -from 0 \
+                                                  -increment 1 \
+                                                  -maxlength enabled \
+                                                    -padding [list 6p 3p] \
+                                                -placeholder "" \
+                                                      -state normal \
+                                                      -style TSpinbox \
+                                                  -takefocus 1 \
+                                                         -to 359;
 
-    # Create and position the circle marker upon the colorbox.
-    .colorchooser.colorbox create     oval $x1 $y1 $x2 $y2 \
-                                  -outline $::ms::data(colorchooser,bordercolor) \
-                                    -width 1 \
-                                     -tags circle_marker;
+            label .colorchooser.saturation_label       -anchor w \
+                                                    -charwidth 3 \
+                                                        -class TLabel \
+                                                        -cmenu {} \
+                                                     -compound none \
+                                                         -font NormalFont \
+                                                        -image {} \
+                                                      -justify left \
+                                                      -padding [list 0 0] \
+                                                       -relief flat \
+                                                        -state normal \
+                                                        -style TLabel \
+                                                    -takefocus 0 \
+                                                         -text "S" \
+                                                 -textvariable {} \
+                                                    -underline -1 \
+                                                   -wraplength 0;
 
-    # Position the triangle marker upon its trough.
-    .colorchooser.triangle_marker_trough moveto triangle_marker 1 $::ms::data(colorchooser,hue)
+            spinbox .colorchooser.saturation_value       -charwidth 4 \
+                                                             -class TSpinbox \
+                                                             -cmenu {} \
+                                                           -command [list ::ms::dialog::color::HSB] \
+                                                          -datatype posinteger \
+                                                   -exportselection 0 \
+                                                              -font NormalFont \
+                                                              -from 0 \
+                                                         -increment 1 \
+                                                         -maxlength enabled \
+                                                           -padding [list 6p 3p] \
+                                                       -placeholder "" \
+                                                             -state normal \
+                                                             -style TSpinbox \
+                                                         -takefocus 1 \
+                                                                -to 100;
 
-    #########################################
-    ##                                     ##
-    ##     SET THE TOPLEVEL ATTRIBUTES     ##
-    ##                                     ##
-    #########################################
+            label .colorchooser.brightness_label       -anchor w \
+                                                    -charwidth 3 \
+                                                        -class TLabel \
+                                                        -cmenu {} \
+                                                     -compound none \
+                                                         -font NormalFont \
+                                                        -image {} \
+                                                      -justify left \
+                                                      -padding [list 0 0] \
+                                                       -relief flat \
+                                                        -state normal \
+                                                        -style TLabel \
+                                                    -takefocus 0 \
+                                                         -text "B" \
+                                                 -textvariable {} \
+                                                    -underline -1 \
+                                                   -wraplength 0;
 
-    # Check the windowing system.
-    switch -- $::ms::data(windowingsystem) {
-        x11 { _wm attributes .colorchooser -type dialog }
+            spinbox .colorchooser.brightness_value       -charwidth 4 \
+                                                             -class TSpinbox \
+                                                             -cmenu {} \
+                                                           -command [list ::ms::dialog::color::HSB] \
+                                                          -datatype posinteger \
+                                                   -exportselection 0 \
+                                                              -font NormalFont \
+                                                              -from 0 \
+                                                         -increment 1 \
+                                                         -maxlength enabled \
+                                                           -padding [list 6p 3p] \
+                                                       -placeholder "" \
+                                                             -state normal \
+                                                             -style TSpinbox \
+                                                         -takefocus 1 \
+                                                                -to 100;
+
+            label .colorchooser.hex_label       -anchor w \
+                                             -charwidth 3 \
+                                                 -class TLabel \
+                                                 -cmenu {} \
+                                              -compound none \
+                                                  -font NormalFont \
+                                                 -image {} \
+                                               -justify left \
+                                               -padding [list 0 0] \
+                                                -relief flat \
+                                                 -state normal \
+                                                 -style TLabel \
+                                             -takefocus 0 \
+                                                  -text "#" \
+                                          -textvariable {} \
+                                             -underline -1 \
+                                            -wraplength 0;
+
+            entry .colorchooser.hex_value       -charwidth 7 \
+                                                    -class TEntry \
+                                                    -cmenu {} \
+                                                  -command [list ::ms::dialog::color::Hexadecimal] \
+                                                 -datatype hex \
+                                          -exportselection 1 \
+                                                     -font NormalFont \
+                                                     -hash disabled \
+                                                  -justify left \
+                                                -maxlength enabled \
+                                                  -padding [list 6p 3p] \
+                                              -placeholder "" \
+                                                     -show {} \
+                                                    -state normal \
+                                                    -style TEntry \
+                                                -takefocus 1;
+
+            #########################################################
+            ##                                                     ##
+            ##     CREATE AND POSITION THE COLORCHOOSER IMAGES     ##
+            ##                                                     ##
+            #########################################################
+
+            .colorchooser.colorbox create   image 0 0 \
+                                           -image $::ms::data(colorchooser,$::ms::data(colorchooser,hue),image) \
+                                          -anchor nw \
+                                            -tags colorbox;
+
+            .colorchooser.hue_bar create   image 0 0 \
+                                          -image $::ms::data(colorchooser,hue_bar,image) \
+                                         -anchor nw \
+                                           -tags hue_bar;
+
+            .colorchooser.triangle_marker_trough create   image 1 0 \
+                                                         -image marker \
+                                                        -anchor nw \
+                                                          -tags triangle_marker;
+
+            #############################################
+            ##                                         ##
+            ##     CREATE AND POSITION THE MARKERS     ##
+            ##                                         ##
+            #############################################
+
+            # Trasform the 'saturation' and 'brightness' values into coordinates upon the colorbox image.
+            set saturation [expr { round(360-$::ms::data(colorchooser,saturation)*3.6) }]
+            set brightness [expr { round($::ms::data(colorchooser,brightness)*3.6) }]
+
+            # Compute the NW (x1,y1) and SE (x2,y2) corners coordinates upon the colorbox image of the
+            # square containing the circle marker.
+            set x1 [expr { $brightness-$::ms::data(colorchooser,circle,radius) }]
+            set y1 [expr { $saturation-$::ms::data(colorchooser,circle,radius) }]
+
+            set x2 [expr { $brightness+$::ms::data(colorchooser,circle,radius) }]
+            set y2 [expr { $saturation+$::ms::data(colorchooser,circle,radius) }]
+
+            # Create and position the circle marker upon the colorbox.
+            .colorchooser.colorbox create     oval $x1 $y1 $x2 $y2 \
+                                          -outline $::ms::data(colorchooser,bordercolor) \
+                                            -width 1 \
+                                             -tags circle_marker;
+
+            # Position the triangle marker upon its trough.
+            .colorchooser.triangle_marker_trough moveto triangle_marker 1 $::ms::data(colorchooser,hue)
+
+            ###########################################
+            ##                                       ##
+            ##     GRID THE COLORCHOOSER WIDGETS     ##
+            ##                                       ##
+            ###########################################
+
+            # Grid
+            _grid .colorchooser.colorbox     -row 0 \
+                                          -column 0 \
+                                            -padx [list $::ms::data(colorchooser,pad) 0] \
+                                         -rowspan 8 \
+                                          -sticky w;
+
+            _grid .colorchooser.hue_bar     -row 0 \
+                                         -column 2 \
+                                           -padx [list 10p 0] \
+                                        -rowspan 8 \
+                                         -sticky w;
+
+            _grid .colorchooser.triangle_marker_trough     -row 0 \
+                                                        -column 3 \
+                                                          -padx [list 0 10p] \
+                                                       -rowspan 8 \
+                                                        -sticky w;
+
+            _grid .colorchooser.preview_box        -row 0 \
+                                                -column 4 \
+                                            -columnspan 3 \
+                                                  -pady [list $::ms::data(colorchooser,pad) 0] \
+                                                -sticky nw;
+
+            _grid .colorchooser.ok_button        -row 0 \
+                                              -column 7 \
+                                          -columnspan 4 \
+                                                -padx [list 0 $::ms::data(colorchooser,pad)] \
+                                                -pady [list $::ms::data(colorchooser,pad) 0] \
+                                              -sticky ne;
+
+            _grid .colorchooser.cancel_button        -row 1 \
+                                                  -column 7 \
+                                              -columnspan 4 \
+                                                    -padx [list 0 $::ms::data(colorchooser,pad)] \
+                                                  -sticky ne;
+
+            _grid .colorchooser.spacer    -row 3 \
+                                       -column 7 \
+                                       -sticky w;
+
+            _grid .colorchooser.red_label    -row 4 \
+                                          -column 4 \
+                                          -sticky w;
+
+            _grid .colorchooser.red_value    -row 4 \
+                                          -column 6 \
+                                          -sticky w;
+
+            _grid .colorchooser.hue_label    -row 4 \
+                                          -column 8 \
+                                          -sticky w;
+
+            _grid .colorchooser.hue_value    -row 4 \
+                                          -column 10 \
+                                            -padx [list 0 $::ms::data(colorchooser,pad)] \
+                                          -sticky w;
+
+            _grid .colorchooser.green_label    -row 5 \
+                                            -column 4 \
+                                            -sticky w;
+
+            _grid .colorchooser.green_value    -row 5 \
+                                            -column 6 \
+                                            -sticky w;
+
+            _grid .colorchooser.saturation_label    -row 5 \
+                                                 -column 8 \
+                                                 -sticky w;
+
+            _grid .colorchooser.saturation_value    -row 5 \
+                                                 -column 10 \
+                                                   -padx [list 0 $::ms::data(colorchooser,pad)] \
+                                                 -sticky w;
+
+            _grid .colorchooser.blue_label    -row 6 \
+                                           -column 4 \
+                                           -sticky w;
+
+            _grid .colorchooser.blue_value    -row 6 \
+                                           -column 6 \
+                                           -sticky w;
+
+            _grid .colorchooser.brightness_label    -row 6 \
+                                                 -column 8 \
+                                                 -sticky w;
+
+            _grid .colorchooser.brightness_value    -row 6 \
+                                                 -column 10 \
+                                                   -padx [list 0 $::ms::data(colorchooser,pad)] \
+                                                 -sticky w;
+
+            _grid .colorchooser.hex_label    -row 7 \
+                                          -column 4 \
+                                          -sticky w;
+
+            _grid .colorchooser.hex_value        -row 7 \
+                                              -column 6 \
+                                          -columnspan 3 \
+                                              -sticky w;
+
+            ######################
+            ##                  ##
+            ##     BINDINGS     ##
+            ##                  ##
+            ######################
+
+            # ButtonPress-1
+            .colorchooser.colorbox bind colorbox <ButtonPress-1> [list ::ms::dialog::color::Drag circle %y %x]
+            .colorchooser.colorbox bind colorbox <B1-Motion>     [list ::ms::dialog::color::Drag circle %y %x]
+
+            .colorchooser.hue_bar bind hue_bar <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
+            .colorchooser.hue_bar bind hue_bar <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
+
+            .colorchooser.triangle_marker_trough bind triangle_marker <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
+            .colorchooser.triangle_marker_trough bind triangle_marker <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
+
+            _bind .colorchooser.triangle_marker_trough <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
+            _bind .colorchooser.triangle_marker_trough <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
+
+            # MouseWheel
+            _bind .colorchooser.colorbox <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
+            _bind .colorchooser.colorbox <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+
+            _bind .colorchooser.hue_bar <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
+            _bind .colorchooser.hue_bar <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+
+            _bind .colorchooser.triangle_marker_trough <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
+            _bind .colorchooser.triangle_marker_trough <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+        }
+        1   {
+            # Set the markers on the colorbox and on the huebar.
+            ::ms::dialog::color::Set_Markers
+        }
     }
 
-    _wm attributes .colorchooser -topmost 1
-    _wm group      .colorchooser $parent_toplevel
-    _wm transient  .colorchooser $parent_toplevel
-    _wm resizable  .colorchooser 0 0
-    _wm protocol   .colorchooser WM_DELETE_WINDOW [list ::ms::dialog::Cancel]
-
-    ###################################################
-    ##                                               ##
-    ##     GRID THE COLOR CHOOSER WINDOW WIDGETS     ##
-    ##                                               ##
-    ###################################################
-
-    # Grid
-    _grid .colorchooser.colorbox     -row 0 \
-                                  -column 0 \
-                                    -padx [list $::ms::data(colorchooser,pad) 0] \
-                                 -rowspan 8 \
-                                  -sticky w;
-
-    _grid .colorchooser.hue_bar     -row 0 \
-                                 -column 2 \
-                                   -padx [list 10p 0] \
-                                -rowspan 8 \
-                                 -sticky w;
-
-    _grid .colorchooser.triangle_marker_trough     -row 0 \
-                                                -column 3 \
-                                                  -padx [list 0 10p] \
-                                               -rowspan 8 \
-                                                -sticky w;
-
-    _grid .colorchooser.preview_box        -row 0 \
-                                        -column 4 \
-                                    -columnspan 3 \
-                                          -pady [list $::ms::data(colorchooser,pad) 0] \
-                                        -sticky nw;
-
-    _grid .colorchooser.ok_button        -row 0 \
-                                      -column 7 \
-                                  -columnspan 4 \
-                                        -padx [list 0 $::ms::data(colorchooser,pad)] \
-                                        -pady [list $::ms::data(colorchooser,pad) 0] \
-                                      -sticky ne;
-
-    _grid .colorchooser.cancel_button        -row 1 \
-                                          -column 7 \
-                                      -columnspan 4 \
-                                            -padx [list 0 $::ms::data(colorchooser,pad)] \
-                                          -sticky ne;
-
-    _grid .colorchooser.spacer    -row 3 \
-                               -column 7 \
-                               -sticky w;
-
-    _grid .colorchooser.red_label    -row 4 \
-                                  -column 4 \
-                                  -sticky w;
-
-    _grid .colorchooser.red_value    -row 4 \
-                                  -column 6 \
-                                  -sticky w;
-
-    _grid .colorchooser.hue_label    -row 4 \
-                                  -column 8 \
-                                  -sticky w;
-
-    _grid .colorchooser.hue_value    -row 4 \
-                                  -column 10 \
-                                    -padx [list 0 $::ms::data(colorchooser,pad)] \
-                                  -sticky w;
-
-    _grid .colorchooser.green_label    -row 5 \
-                                    -column 4 \
-                                    -sticky w;
-
-    _grid .colorchooser.green_value    -row 5 \
-                                    -column 6 \
-                                    -sticky w;
-
-    _grid .colorchooser.saturation_label    -row 5 \
-                                         -column 8 \
-                                         -sticky w;
-
-    _grid .colorchooser.saturation_value    -row 5 \
-                                         -column 10 \
-                                           -padx [list 0 $::ms::data(colorchooser,pad)] \
-                                         -sticky w;
-
-    _grid .colorchooser.blue_label    -row 6 \
-                                   -column 4 \
-                                   -sticky w;
-
-    _grid .colorchooser.blue_value    -row 6 \
-                                   -column 6 \
-                                   -sticky w;
-
-    _grid .colorchooser.brightness_label    -row 6 \
-                                         -column 8 \
-                                         -sticky w;
-
-    _grid .colorchooser.brightness_value    -row 6 \
-                                         -column 10 \
-                                           -padx [list 0 $::ms::data(colorchooser,pad)] \
-                                         -sticky w;
-
-    _grid .colorchooser.hex_label    -row 7 \
-                                  -column 4 \
-                                  -sticky w;
-
-    _grid .colorchooser.hex_value        -row 7 \
-                                      -column 6 \
-                                  -columnspan 3 \
-                                      -sticky w;
-
-    # Set the focus on the Ok button.
-    _focus -force .colorchooser.ok_button
-
     # Display the values.
-    ::ms::dialog::color::Show
+    ::ms::dialog::color::Display_Values
 
     update idletasks
 
-    ######################
-    ##                  ##
-    ##     BINDINGS     ##
-    ##                  ##
-    ######################
+    # Raise the 'colorchooser' window.
+    _wm deiconify .colorchooser
+    raise .colorchooser
 
-    # ButtonPress-1
-    .colorchooser.colorbox bind colorbox <ButtonPress-1> [list ::ms::dialog::color::Drag circle %y %x]
-    .colorchooser.colorbox bind colorbox <B1-Motion>     [list ::ms::dialog::color::Drag circle %y %x]
-
-    .colorchooser.hue_bar bind hue_bar <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
-    .colorchooser.hue_bar bind hue_bar <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
-
-    .colorchooser.triangle_marker_trough bind triangle_marker <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
-    .colorchooser.triangle_marker_trough bind triangle_marker <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
-
-    _bind .colorchooser.triangle_marker_trough <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
-    _bind .colorchooser.triangle_marker_trough <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
-
-    # MouseWheel
-    _bind .colorchooser.colorbox <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
-    _bind .colorchooser.colorbox <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
-
-    _bind .colorchooser.hue_bar <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
-    _bind .colorchooser.hue_bar <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
-
-    _bind .colorchooser.triangle_marker_trough <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
-    _bind .colorchooser.triangle_marker_trough <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+    # Set the focus on the Ok button.
+    _focus -force .colorchooser.ok_button
 
     return ""
 }
@@ -708,9 +735,9 @@ proc ::ms::dialog::color::Drag { type y { x 0 } } {
     }
 
     # Transform the HSB channels into RGB channels [0,255].
-    set RGB [::ms::dialog::color::HSB_RGB $::ms::data(colorchooser,hue) \
-                                          $::ms::data(colorchooser,saturation) \
-                                          $::ms::data(colorchooser,brightness)];
+    set RGB [::ms::HSB_RGB $::ms::data(colorchooser,hue) \
+                           $::ms::data(colorchooser,saturation) \
+                           $::ms::data(colorchooser,brightness)];
 
     set ::ms::data(colorchooser,red)   [lindex $RGB 0]
     set ::ms::data(colorchooser,green) [lindex $RGB 1]
@@ -730,7 +757,7 @@ proc ::ms::dialog::color::Drag { type y { x 0 } } {
                                         -bordercolor $bordercolor;
 
     # Display the values.
-    ::ms::dialog::color::Show
+    ::ms::dialog::color::Display_Values
 
     return ""
 }
@@ -794,9 +821,9 @@ proc ::ms::dialog::color::Hexadecimal { args } {
                                                               ::ms::data(colorchooser,blue);
 
     # Transform the RGB channels [0,255] into HSB channels.
-    set HSB [::ms::dialog::color::RGB_HSB $::ms::data(colorchooser,red) \
-                                          $::ms::data(colorchooser,green) \
-                                          $::ms::data(colorchooser,blue)];
+    set HSB [::ms::RGB_HSB $::ms::data(colorchooser,red) \
+                           $::ms::data(colorchooser,green) \
+                           $::ms::data(colorchooser,blue)];
 
     set hue        [ expr { round([lindex $HSB 0]) }]
     set saturation [ expr { round([lindex $HSB 1]) }]
@@ -831,7 +858,7 @@ proc ::ms::dialog::color::Hexadecimal { args } {
     ::ms::dialog::color::Set_Markers
 
     # Display the values.
-    ::ms::dialog::color::Show
+    ::ms::dialog::color::Display_Values
 }
 
 ## HSB
@@ -854,9 +881,9 @@ proc ::ms::dialog::color::HSB { args } {
     set ::ms::data(colorchooser,brightness) [.colorchooser.brightness_value get]
 
     # Transform the HSB channels into RGB channels [0,255].
-    set RGB [::ms::dialog::color::HSB_RGB $::ms::data(colorchooser,hue) \
-                                          $::ms::data(colorchooser,saturation) \
-                                          $::ms::data(colorchooser,brightness)];
+    set RGB [::ms::HSB_RGB $::ms::data(colorchooser,hue) \
+                           $::ms::data(colorchooser,saturation) \
+                           $::ms::data(colorchooser,brightness)];
 
     set ::ms::data(colorchooser,red)   [lindex $RGB 0]
     set ::ms::data(colorchooser,green) [lindex $RGB 1]
@@ -871,7 +898,7 @@ proc ::ms::dialog::color::HSB { args } {
     ::ms::dialog::color::Set_Markers
 
     # Display the values.
-    ::ms::dialog::color::Show
+    ::ms::dialog::color::Display_Values
 }
 
 ## RGB
@@ -893,9 +920,9 @@ proc ::ms::dialog::color::RGB { args } {
     set ::ms::data(colorchooser,blue)  [.colorchooser.blue_value  get]
 
     # Transform the RGB channels [0,255] into HSB channels.
-    set HSB [::ms::dialog::color::RGB_HSB $::ms::data(colorchooser,red) \
-                                          $::ms::data(colorchooser,green) \
-                                          $::ms::data(colorchooser,blue)];
+    set HSB [::ms::RGB_HSB $::ms::data(colorchooser,red) \
+                           $::ms::data(colorchooser,green) \
+                           $::ms::data(colorchooser,blue)];
 
     set hue        [ expr { round([lindex $HSB 0]) }]
     set saturation [ expr { round([lindex $HSB 1]) }]
@@ -935,176 +962,7 @@ proc ::ms::dialog::color::RGB { args } {
     ::ms::dialog::color::Set_Markers
 
     # Display the values.
-    ::ms::dialog::color::Show
-}
-
-## HSB_RGB
-#
-# Transform **HSB** colors into **RGB** colors.
-#
-# Where:
-#
-# hue,
-# saturation,
-# brightness   Should be the channels of the **HSB** color to convert.
-#              The **HSB** color needs to be represented by 3 channels values in the following order and ranges:
-#                 H --> Hue        [0,360.0[ or 'UNDEF' for gray colors (meaning 'undefined')
-#                 S --> Saturation [0,100.0]
-#                 B --> Brightness [0,100.0]
-#
-#              Note that for hues, '360.0' is not included.
-#
-# Return a list containing the resulting **RGB** color channels.
-# The **RGB** color will be represented by 3 channels values in the following order and ranges:
-#   R --> red   [0,255]
-#   G --> green [0,255]
-#   B --> blue  [0,255]
-proc ::ms::dialog::color::HSB_RGB { hue saturation brightness } {
-    # Some pre-computation have been made in order to increase the performance:
-    #   6 / 360 = 0.016666666666666666
-    #   1 / 100 = 0.01
-
-    set s [expr { $saturation*0.01 }]; # range [0,1.0]
-    set b [expr { $brightness*0.01 }]; # range [0,1.0]
-
-    # Transform 'hue' in sixtieths [0,6.0[.
-    # Note that '6.0' is not included.
-    set h [expr { $hue*0.016666666666666666 }]
-
-    # Compute the hue sector [0,5].
-    set sector [expr { int(floor($h)) }]
-
-    # Compute the fractional part of the hue sector [0,1.0[.
-    # Note that '1.0' is not included.
-    set f [expr { $h-$sector }]
-
-    # Check if 'sector' is an even number.
-    switch -- $sector {
-        0   -
-        2   -
-        4   { set f [expr { 1.0-$f }] }
-    }
-
-    # Compute 'm' and 'n'.
-    set m [expr { $b*(1.0-$s) }]
-    set n [expr { $b*(1.0-($f*$s)) }]
-
-    # Compute the 'rgb' channels [0,1.0].
-    switch -- $sector {
-        0   {
-            # hue < 60.0
-
-            set r $b
-            set g $n
-            set b $m
-        }
-        1   {
-            # hue < 120.0
-
-            set r $n
-            set g $b
-            set b $m
-        }
-        2   {
-            # hue < 180.0
-
-            set r $m
-            set g $b
-            set b $n
-        }
-        3   {
-            # hue < 240.0
-
-            set r $m
-            set g $n
-            set b $b
-        }
-        4   {
-            # hue < 300.0
-
-            set r $n
-            set g $m
-            set b $b
-        }
-        5   {
-            # hue < 360.0
-
-            set r $b
-            set g $m
-            set b $n
-        }
-    }
-
-    # Trasform the resulting 'rgb' channels [0,1.0] into 'RGB' channels [0,255].
-    set red   [expr { round($r*255.0) }]
-    set green [expr { round($g*255.0) }]
-    set blue  [expr { round($b*255.0) }]
-
-    return [list $red $green $blue]
-}
-
-## RGB_HSB
-#
-# Transform **RGB** colors into **HSB** colors.
-#
-# Where:
-#
-# red,
-# green,
-# blue     Should be the channels of the **RGB** color to convert.
-#          The **RGB** color needs to be represented by 3 channels values in the following order and ranges:
-#             R --> red   [0,255]
-#             G --> green [0,255]
-#             B --> blue  [0,255]
-#
-# Return a list containing the resulting **HSB** color channels.
-# The **HSB** color will be represented by 3 channels values in the following order and ranges:
-#   H --> Hue        [0,360.0[
-#   S --> Saturation [0,100.0]
-#   B --> Brightness [0,100.0]
-#
-# Note that for hues, '360.0' is not included.
-proc ::ms::dialog::color::RGB_HSB { red green blue } {
-    # Trasform every 'RGB' channels [0,255] provided into 'rgb' channels [0,1.0].
-    set r [expr { $red*0.00392156862745098   }]
-    set g [expr { $green*0.00392156862745098 }]
-    set b [expr { $blue*0.00392156862745098  }]
-
-    if { $r == $g && $r == $b } {
-        # It's a gray.
-        return [list 0 0 [expr { $r*100.0 }]]
-    } else {
-        set min  [expr { min($r,$g,$b) }]
-        set max  [expr { max($r,$g,$b) }]
-        set diff [expr { $max-$min }]
-
-        # Compute the brightness [0,100.0].
-        set brightness [expr { $max*100.0 }]
-
-        # Compute the saturation [0,100.0].
-        set saturation [expr { ($diff/$max)*100.0 }]
-
-        # Compute the hue [0,360.0[.
-        # Note that 360.0 is not included.
-        if { $r == $max } {
-            set segment [expr { ($g-$b)/$diff }]
-            if { $segment < 0 } {
-                set hue [expr { (6.0+$segment)*60.0 }]
-            } else {
-                # segment >= 0
-                set hue [expr { $segment*60.0 }]
-            }
-        } elseif { $g == $max } {
-            set segment [expr { ($b-$r)/$diff }]
-            set hue     [expr { (2.0+$segment)*60.0 }]
-        } else {
-            # b = max
-            set segment [expr { ($r-$g)/$diff }]
-            set hue     [expr { (4.0+$segment)*60.0 }]
-        }
-    }
-
-    return [list $hue $saturation $brightness]
+    ::ms::dialog::color::Display_Values
 }
 
 #################################
@@ -1152,12 +1010,12 @@ proc ::ms::dialog::color::Set_Markers {} {
     return ""
 }
 
-## Show
+## Display_Values
 #
 # Display the red, green, blue, hue, saturation, brightness and hexadecimal values.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::Show {} {
+proc ::ms::dialog::color::Display_Values {} {
     .colorchooser.red_value        set $::ms::data(colorchooser,red)
     .colorchooser.green_value      set $::ms::data(colorchooser,green)
     .colorchooser.blue_value       set $::ms::data(colorchooser,blue)
