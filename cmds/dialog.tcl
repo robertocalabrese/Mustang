@@ -165,14 +165,17 @@ proc ::ms::dialog::Command { args } {
                     # Launch the colorchooser window maker.
                     ::ms::dialog::color::WM $parent_toplevel
 
-                    # Setting a global grab on the popdown window.
-                    _grab set -global .colorchooser
+                    # Setting a local grab on the colorchooser window.
+                    _grab .colorchooser
 
                     # Waiting for the '::wait_for_the_user_choice' setting.
                     vwait ::wait_for_the_user_choice
 
                     # Withdraw the colorchooser window.
                     _wm withdraw .colorchooser
+
+                    # Release the grab.
+                    _grab release .colorchooser
 
                     # Re-establish the original focus widget.
                     _focus -force $current_focus
@@ -187,65 +190,73 @@ proc ::ms::dialog::Command { args } {
             }
         }
         font {
-            set font [lindex $args 0]
-            if { $font ni [_font names] } {
-                ::ms::Error "Invalid font, '$font'." $caller_info
-            }
-
-            # Retrieve the font data.
-            set fontdata   [_font configure $font]
-            set family     [lindex $fontdata 1]
-            set size       [lindex $fontdata 3]
-            set weight     [lindex $fontdata 5]
-            set slant      [lindex $fontdata 7]
-            set underline  [lindex $fontdata 9]
-            set overstrike [lindex $fontdata 11]
-
-            # Get the font style.
-            switch -- $weight {
-                normal {
-                    switch -- $slant {
-                        roman  { set style "Regular" }
-                        italic { set style "Italic" }
+            # Check the number of arguments provided.
+            switch -- [llength $args] {
+                1   {
+                    set font [lindex $args 0]
+                    if { $font ni [_font names] } {
+                        ::ms::Error "Invalid font, '$font'." $caller_info
                     }
-                }
-                default {
-                    switch -- $slant {
-                        roman  { set style "Bold" }
-                        italic { set style "Bold Italic" }
+
+                    # Retrieve the font data.
+                    set fontdata   [_font configure $font]
+                    set family     [lindex $fontdata 1]
+                    set size       [lindex $fontdata 3]
+                    set weight     [lindex $fontdata 5]
+                    set slant      [lindex $fontdata 7]
+                    set underline  [lindex $fontdata 9]
+                    set overstrike [lindex $fontdata 11]
+
+                    # Get the font style.
+                    switch -- $weight {
+                        normal {
+                            switch -- $slant {
+                                roman  { set style "Regular" }
+                                italic { set style "Italic" }
+                            }
+                        }
+                        default {
+                            switch -- $slant {
+                                roman  { set style "Bold" }
+                                italic { set style "Bold Italic" }
+                            }
+                        }
                     }
+
+                    # Set the preview font.
+                    font create FontChooser_Preview     -family $family \
+                                                    -overstrike $overstrike \
+                                                          -size $size \
+                                                         -slant $slant \
+                                                     -underline $underline \
+                                                        -weight $weight;
+
+                    # Register the font data.
+                    set ::ms::data(fontchooser,family)     $family
+                    set ::ms::data(fontchooser,overstrike) $overstrike
+                    set ::ms::data(fontchooser,size)       $size
+                    set ::ms::data(fontchooser,style)      $style
+                    set ::ms::data(fontchooser,underline)  $underline
+
+                    # Launch the font chooser window maker.
+                    ::ms::dialog::font::WM $parent_toplevel
+
+                    # Setting a local grab on the fontchooser window.
+                    _grab .fontchooser
+
+                    # Waiting for the '::wait_for_the_user_choice' setting.
+                    vwait ::wait_for_the_user_choice
+
+                    # Release the grab.
+                    _grab release .fontchooser
+
+                    # Destroy the font chooser window.
+                    _destroy .fontchooser
+
+                    # Re-establish the original focus widget.
+                    _focus -force $current_focus
                 }
             }
-
-            # Set the preview font.
-            font create FontChooser_Preview     -family $family \
-                                            -overstrike $overstrike \
-                                                  -size $size \
-                                                 -slant $slant \
-                                             -underline $underline \
-                                                -weight $weight;
-
-            # Register the font data.
-            set ::ms::data(fontchooser,family)     $family
-            set ::ms::data(fontchooser,overstrike) $overstrike
-            set ::ms::data(fontchooser,size)       $size
-            set ::ms::data(fontchooser,style)      $style
-            set ::ms::data(fontchooser,underline)  $underline
-
-            # Launch the font chooser window maker.
-            ::ms::dialog::font::WM $parent_toplevel
-
-            # Setting a global grab on the popdown window.
-            _grab set -global .fontchooser
-
-            # Waiting for the '::wait_for_the_user_choice' setting.
-            vwait ::wait_for_the_user_choice
-
-            # Destroy the font chooser window.
-            _destroy .fontchooser
-
-            # Re-establish the original focus widget.
-            _focus -force $current_focus
         }
         print   { set result [::ms::dialog::Print         $args] }
         modal   { set result [::ms::dialog::Modal         $args] }
