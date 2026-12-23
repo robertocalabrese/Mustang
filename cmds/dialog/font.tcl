@@ -106,7 +106,8 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
 
             # Check the windowing system.
             switch -- $::ms::data(windowingsystem) {
-                x11 { _wm attributes .fontchooser -type dialog }
+                aqua { ::tk::unsupported::MacWindowStyle style .bgerrorDialog moveableAlert {} }
+                x11  { _wm attributes .fontchooser -type dialog }
             }
 
             _wm attributes .fontchooser -topmost 1
