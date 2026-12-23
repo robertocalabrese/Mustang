@@ -96,7 +96,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
 
             # Check the windowing system.
             switch -- $::ms::data(windowingsystem) {
-                aqua { ::tk::unsupported::MacWindowStyle style .colorchooser moveableAlert {} }
+                aqua { ::tk::unsupported::MacWindowStyle style .colorchooser moveableModal {} }
                 x11  { _wm attributes .colorchooser -type dialog }
             }
 
