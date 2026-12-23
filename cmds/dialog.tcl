@@ -165,6 +165,9 @@ proc ::ms::dialog::Command { args } {
                     # Launch the colorchooser window maker.
                     ::ms::dialog::color::WM $parent_toplevel
 
+                    # Setting a global grab on the popdown window.
+                    _grab set -global .colorchooser
+
                     # Waiting for the '::wait_for_the_user_choice' setting.
                     vwait ::wait_for_the_user_choice
 
@@ -231,6 +234,9 @@ proc ::ms::dialog::Command { args } {
 
             # Launch the font chooser window maker.
             ::ms::dialog::font::WM $parent_toplevel
+
+            # Setting a global grab on the popdown window.
+            _grab set -global .fontchooser
 
             # Waiting for the '::wait_for_the_user_choice' setting.
             vwait ::wait_for_the_user_choice
