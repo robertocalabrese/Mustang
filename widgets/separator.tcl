@@ -883,8 +883,8 @@ proc ::ms::separator::Command { window { args "" } } {
                 developer { lappend mapping -background [list pressed $::ms::current($w,background)] }
                 Tk  {
                     # Check if a 'background' mapping exists for 'stylename'.
-                    switch -- [info exists ::ms::stylemap($::ms::theme,$stylename,background)] {
-                        1   { lappend mapping -background $::ms::stylemap($::ms::theme,$stylename,background) }
+                    switch -- [info exists ::ms::stylemap($::ms::theme,$::ms::current($w,style),background)] {
+                        1   { lappend mapping -background $::ms::stylemap($::ms::theme,$::ms::current($w,style),background) }
                     }
                 }
             }
@@ -1250,8 +1250,8 @@ proc ::ms::separator::Pathname_Cmd { w cmd args } {
                                 developer { lappend mapping -background [list pressed $::ms::current($w,background)] }
                                 Tk  {
                                     # Check if a 'background' mapping exists for 'stylename'.
-                                    switch -- [info exists ::ms::stylemap($::ms::theme,$stylename,background)] {
-                                        1   { lappend mapping -background $::ms::stylemap($::ms::theme,$stylename,background) }
+                                    switch -- [info exists ::ms::stylemap($::ms::theme,$::ms::current($w,style),background)] {
+                                        1   { lappend mapping -background $::ms::stylemap($::ms::theme,$::ms::current($w,style),background) }
                                     }
                                 }
                             }
