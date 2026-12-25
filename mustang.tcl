@@ -1079,7 +1079,7 @@ proc ::ms::Init {} {
                                                 X_cursor          xterm];
 
             # Get the cpu model name.
-            set cmds [list {*}[auto_execok grep] "-m" "1" "model name" "[file join / proc cpuinfo]"]
+            set cmd [list {*}[auto_execok grep] "-m" "1" "model name" "[file join / proc cpuinfo]"]
             try {
                 exec {*}$cmd
             } on error {} {
@@ -5737,6 +5737,9 @@ proc ::ms::Load_SVG_Images { theme } {
         0   { return "" }
     }
 
+    # Get all the known image names.
+    set image_names [_image names]
+
     # Set the current theme svgs input and output folder.
     set input_folder  [file join $::ms_library themes $theme]
     set output_folder [file join $::ms::folder(mustang,data) themes $theme]
@@ -5958,10 +5961,12 @@ proc ::ms::Load_SVG_Images { theme } {
         }
 
         # If an svg image for 'svg_name' already exists, delete it.
-        try {
-            image delete $svg_name
-        } on error {} {
-            # Do nothing
+        if { $svg_name in $image_names } {
+            try {
+                _image delete $svg_name
+            } on error {} {
+                # Do nothing
+            }
         }
 
         # Note that macOS and Windows systems automatically applies the correct scale on the image to display.
@@ -5976,7 +5981,7 @@ proc ::ms::Load_SVG_Images { theme } {
         }
 
         # Load the svg image at the current UI scale factor.
-        image create photo $svg_name -format [list svg -dpi 96 -scale [expr { $scale*0.01 }]] -file $output_filepath
+        _image create photo $svg_name -format [list svg -dpi 96 -scale [expr { $scale*0.01 }]] -file $output_filepath
     }
 
     return ""
