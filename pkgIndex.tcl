@@ -176,12 +176,12 @@ switch -nocase -glob -- $::tcl_platform(os) {
 }
 
 # Mustang dialog packages
-package ifneeded ::ms::dialog::color 0.1 [list source [file join $::ms_library cmds dialog "color.tcl"]]
-package ifneeded ::ms::dialog::font  0.1 [list source [file join $::ms_library cmds dialog "font.tcl"]]
-package ifneeded ::ms::dialog::modal 0.1 [list source [file join $::ms_library cmds dialog "modal.tcl"]]
-package ifneeded ::ms::dialog::open  0.1 [list source [file join $::ms_library cmds dialog "open.tcl"]]
-package ifneeded ::ms::dialog::print 0.1 [list source [file join $::ms_library cmds dialog "print.tcl"]]
-package ifneeded ::ms::dialog::save  0.1 [list source [file join $::ms_library cmds dialog "save.tcl"]]
+package ifneeded ::ms::dialog::colorchooser 0.1 [list source [file join $::ms_library cmds dialog "colorchooser.tcl"]]
+package ifneeded ::ms::dialog::fontchooser  0.1 [list source [file join $::ms_library cmds dialog "fontchooser.tcl"]]
+package ifneeded ::ms::dialog::modal        0.1 [list source [file join $::ms_library cmds dialog "modal.tcl"]]
+package ifneeded ::ms::dialog::open         0.1 [list source [file join $::ms_library cmds dialog "open.tcl"]]
+package ifneeded ::ms::dialog::print        0.1 [list source [file join $::ms_library cmds dialog "print.tcl"]]
+package ifneeded ::ms::dialog::save         0.1 [list source [file join $::ms_library cmds dialog "save.tcl"]]
 
 # Mustang widgets.
 package ifneeded ::ms::button      0.1 [list source [file join $::ms_library widgets "button.tcl"]]
