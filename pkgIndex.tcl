@@ -110,6 +110,7 @@ package ifneeded mustang $::ms_version {
     package require ::ms::progressbar
     package require ::ms::radiobutton
     package require ::ms::scale
+    package require ::ms::scrollbar
     package require ::ms::separator
     package require ::ms::sizegrip
     package require ::ms::spinbox
@@ -117,7 +118,6 @@ package ifneeded mustang $::ms_version {
     package require ::ms::toolbutton
     package require ::ms::toplevel
     package require ::ms::treeview
-    package require ::ms::scrollbar
 
     # Note: Panedwindows are disabled for Windows and macOS systems.
     switch -nocase -glob -- $::tcl_platform(os) {
