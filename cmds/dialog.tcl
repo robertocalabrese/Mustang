@@ -102,7 +102,7 @@ proc ::ms::dialog::Command { args } {
     set action [lindex  $args 0]
     set args   [lremove $args 0]
     switch -- $action {
-        color {
+        colorchooser {
             # Check the number of arguments provided.
             switch -- [llength $args] {
                 1   {
@@ -188,7 +188,7 @@ proc ::ms::dialog::Command { args } {
                 default { ::ms::Error "Invalid number of arguments." $caller_info }
             }
         }
-        font {
+        fontchooser {
             # Check the number of arguments provided.
             switch -- [llength $args] {
                 1   {
