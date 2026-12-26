@@ -51,7 +51,6 @@ package ifneeded mustang $::ms_version {
 
     # Load all the mustang commands.
     package require ::ms::bell
-    package require ::ms::bgerror
     package require ::ms::bind
     package require ::ms::bindtags
     package require ::ms::clipboard
@@ -111,7 +110,6 @@ package ifneeded mustang $::ms_version {
     package require ::ms::progressbar
     package require ::ms::radiobutton
     package require ::ms::scale
-    package require ::ms::scrollbar
     package require ::ms::separator
     package require ::ms::sizegrip
     package require ::ms::spinbox
@@ -119,6 +117,7 @@ package ifneeded mustang $::ms_version {
     package require ::ms::toolbutton
     package require ::ms::toplevel
     package require ::ms::treeview
+    package require ::ms::scrollbar
 
     # Note: Panedwindows are disabled for Windows and macOS systems.
     switch -nocase -glob -- $::tcl_platform(os) {
@@ -143,7 +142,6 @@ package ifneeded ::ms $::ms_version [list source [file join $::ms_library "musta
 
 # Mustang commands.
 package ifneeded ::ms::bell      0.1 [list source [file join $::ms_library cmds "bell.tcl"]]
-package ifneeded ::ms::bgerror   0.1 [list source [file join $::ms_library cmds "bgerror.tcl"]]
 package ifneeded ::ms::bind      0.1 [list source [file join $::ms_library cmds "bind.tcl"]]
 package ifneeded ::ms::bindtags  0.1 [list source [file join $::ms_library cmds "bindtags.tcl"]]
 package ifneeded ::ms::clipboard 0.1 [list source [file join $::ms_library cmds "clipboard.tcl"]]
