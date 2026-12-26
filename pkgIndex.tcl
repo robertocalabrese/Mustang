@@ -79,8 +79,8 @@ package ifneeded mustang $::ms_version {
     package require ::ms::wm
 
     # Load all the mustang dialog packages.
-    package require ::ms::dialog::color
-    package require ::ms::dialog::font
+    package require ::ms::dialog::colorchooser
+    package require ::ms::dialog::fontchooser
     package require ::ms::dialog::modal
     package require ::ms::dialog::open
     package require ::ms::dialog::print

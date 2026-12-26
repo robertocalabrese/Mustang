@@ -62,10 +62,10 @@
 #
 #   [text](https:\\...)  --> Link to an internet page.
 #   [text](/wiki/...)    --> Link to another file in the wiki.
-package provide ::ms::dialog::font 0.1
+package provide ::ms::dialog::fontchooser 0.1
 
-# Create the mustang **dialog** package.
-namespace eval ::ms::dialog::font {
+# Create the mustang **fontchooser** package.
+namespace eval ::ms::dialog::fontchooser {
     set ::ms::data(fontchooser,families)   [lsort -dictionary -unique [_font families]]
     set ::ms::data(fontchooser,preview)    "AaBbYyZz01"
     set ::ms::data(fontchooser,sizes)      [list 6 7 8 9 10 11 12 14 16 18 20 22 24 26 28 32 36 48 72 96]
@@ -88,7 +88,7 @@ namespace eval ::ms::dialog::font {
 # Construct the font chooser window.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::WM { parent_toplevel } {
+proc ::ms::dialog::fontchooser::WM { parent_toplevel } {
     # Note: We will implement an Hide/Show strategy.
 
     # Check if the 'fontchooser' window was already created.
@@ -114,7 +114,7 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
             _wm group      .fontchooser $parent_toplevel
             _wm transient  .fontchooser $parent_toplevel
             _wm resizable  .fontchooser 0 0
-            _wm protocol   .fontchooser WM_DELETE_WINDOW [list ::ms::dialog::font::Button "cancel"]
+            _wm protocol   .fontchooser WM_DELETE_WINDOW [list ::ms::dialog::fontchooser::Button "cancel"]
             _wm withdraw   .fontchooser
 
             #########################################
@@ -304,7 +304,7 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
 
             button .fontchooser.ok_button  -charwidth 8 \
                                                -class TButton \
-                                             -command [list ::ms::dialog::font::Button "ok"] \
+                                             -command [list ::ms::dialog::fontchooser::Button "ok"] \
                                             -compound none \
                                              -default normal \
                                                 -font NormalFont \
@@ -318,7 +318,7 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
 
             button .fontchooser.cancel_button  -charwidth 8 \
                                                    -class TButton \
-                                                 -command [list ::ms::dialog::font::Button "cancel"] \
+                                                 -command [list ::ms::dialog::fontchooser::Button "cancel"] \
                                                 -compound none \
                                                  -default normal \
                                                     -font NormalFont \
@@ -349,7 +349,7 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
             checkbutton .fontchooser.effects.overstrike  -charwidth 0 \
                                                              -class TCheckbutton \
                                                              -cmenu {} \
-                                                           -command [list ::ms::dialog::font::Update_Effects_Preview] \
+                                                           -command [list ::ms::dialog::fontchooser::Update_Effects_Preview] \
                                                               -font NormalFont \
                                                              -image {} \
                                                            -justify left \
@@ -366,7 +366,7 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
             checkbutton .fontchooser.effects.underline  -charwidth 0 \
                                                             -class TCheckbutton \
                                                             -cmenu {} \
-                                                          -command [list ::ms::dialog::font::Update_Effects_Preview] \
+                                                          -command [list ::ms::dialog::fontchooser::Update_Effects_Preview] \
                                                              -font NormalFont \
                                                             -image {} \
                                                           -justify left \
@@ -496,9 +496,9 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
             ##                  ##
             ######################
 
-            _bind .fontchooser.family.list.listbox <<ListboxSelect>> [list ::ms::dialog::font::Update_Entry .fontchooser.family.list]
-            _bind .fontchooser.style.list          <<ListboxSelect>> [list ::ms::dialog::font::Update_Entry .fontchooser.style.list]
-            _bind .fontchooser.size.list.listbox   <<ListboxSelect>> [list ::ms::dialog::font::Update_Entry .fontchooser.size.list]
+            _bind .fontchooser.family.list.listbox <<ListboxSelect>> [list ::ms::dialog::fontchooser::Update_Entry .fontchooser.family.list]
+            _bind .fontchooser.style.list          <<ListboxSelect>> [list ::ms::dialog::fontchooser::Update_Entry .fontchooser.style.list]
+            _bind .fontchooser.size.list.listbox   <<ListboxSelect>> [list ::ms::dialog::fontchooser::Update_Entry .fontchooser.size.list]
 
             ## ButtonPress-1
             #.fontchooser.colorbox bind colorbox <ButtonPress-1> [list ::ms::dialog::color::Drag circle %y %x]
@@ -526,12 +526,12 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
     }
 
     # Display the values.
-    ::ms::dialog::font::Display_Values
+    ::ms::dialog::fontchooser::Display_Values
 
     # Add the entries commands.
-    .fontchooser.family.value configure -command [list ::ms::dialog::font::Update_Family_Preview]
-    .fontchooser.style.value  configure -command [list ::ms::dialog::font::Update_Style_Preview]
-    .fontchooser.size.value   configure -command [list ::ms::dialog::font::Update_Size_Preview]
+    .fontchooser.family.value configure -command [list ::ms::dialog::fontchooser::Update_Family_Preview]
+    .fontchooser.style.value  configure -command [list ::ms::dialog::fontchooser::Update_Style_Preview]
+    .fontchooser.size.value   configure -command [list ::ms::dialog::fontchooser::Update_Size_Preview]
 
     update idletasks
 
@@ -562,7 +562,7 @@ proc ::ms::dialog::font::WM { parent_toplevel } {
 # Manages the 'cancel' and 'ok' buttons.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Button { response } {
+proc ::ms::dialog::fontchooser::Button { response } {
     set ::wait_for_the_user_choice $response
 
     return ""
@@ -585,7 +585,7 @@ proc ::ms::dialog::font::Button { response } {
 # family   Should be the family name provided by the user.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Update_Family_Preview { w family } {
+proc ::ms::dialog::fontchooser::Update_Family_Preview { w family } {
     # Check the font 'family' provided.
     set index [lsearch -exact -nocase $::ms::data(fontchooser,families) $family]
     switch -- $index {
@@ -622,7 +622,7 @@ proc ::ms::dialog::font::Update_Family_Preview { w family } {
 # style   Should be the style provided by the user.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Update_Style_Preview { w style } {
+proc ::ms::dialog::fontchooser::Update_Style_Preview { w style } {
     # Get the translation of the styles available.
     set Bold       [lindex $::ms::data(fontchooser,styles) 0]
     set BoldItalic [lindex $::ms::data(fontchooser,styles) 1]
@@ -678,7 +678,7 @@ proc ::ms::dialog::font::Update_Style_Preview { w style } {
 # size   Should be the size provided by the user.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Update_Size_Preview { w size } {
+proc ::ms::dialog::fontchooser::Update_Size_Preview { w size } {
     # Check the font 'size' provided.
     set index [lsearch -exact -nocase $::ms::data(fontchooser,sizes) $size]
     switch -- $index {
@@ -706,7 +706,7 @@ proc ::ms::dialog::font::Update_Size_Preview { w size } {
 # Update the font effects preview.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Update_Effects_Preview {} {
+proc ::ms::dialog::fontchooser::Update_Effects_Preview {} {
     # Update the 'FontChooser_Preview' font effects.
     font configure FontChooser_Preview -overstrike $::ms::data(fontchooser,overstrike) \
                                         -underline $::ms::data(fontchooser,underline);
@@ -723,7 +723,7 @@ proc ::ms::dialog::font::Update_Effects_Preview {} {
 # w   Should be the widget's real address involved.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Update_Entry { w } {
+proc ::ms::dialog::fontchooser::Update_Entry { w } {
     # Check which listbox is involved.
     switch -- $w {
         .fontchooser.family.list {
@@ -807,7 +807,7 @@ proc ::ms::dialog::font::Update_Entry { w } {
 # Display the font data.
 #
 # It doesn't return anything.
-proc ::ms::dialog::font::Display_Values {} {
+proc ::ms::dialog::fontchooser::Display_Values {} {
     # Select the font 'family' name.
     set index [lsearch -sorted -nocase $::ms::data(fontchooser,families) $::ms::data(fontchooser,family)]
 

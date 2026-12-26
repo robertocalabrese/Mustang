@@ -62,10 +62,10 @@
 #
 #   [text](https:\\...)  --> Link to an internet page.
 #   [text](/wiki/...)    --> Link to another file in the wiki.
-package provide ::ms::dialog::color 0.1
+package provide ::ms::dialog::colorchooser 0.1
 
-# Create the mustang **dialog** package.
-namespace eval ::ms::dialog::color {}
+# Create the mustang **colorchooser** package.
+namespace eval ::ms::dialog::colorchooser {}
 
 ######################################
 ##                                  ##
@@ -78,7 +78,7 @@ namespace eval ::ms::dialog::color {}
 # Construct the color chooser window.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::WM { parent_toplevel } {
+proc ::ms::dialog::colorchooser::WM { parent_toplevel } {
     # Note: We will implement an Hide/Show strategy.
 
     # Check if the 'colorchooser' window was already created.
@@ -223,7 +223,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             spinbox .colorchooser.red_value        -charwidth 4 \
                                                        -class TSpinbox \
                                                        -cmenu {} \
-                                                     -command [list ::ms::dialog::color::RGB] \
+                                                     -command [list ::ms::dialog::colorchooser::RGB] \
                                                     -datatype posinteger \
                                              -exportselection 0 \
                                                         -font NormalFont \
@@ -257,7 +257,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             spinbox .colorchooser.green_value       -charwidth 4 \
                                                         -class TSpinbox \
                                                         -cmenu {} \
-                                                      -command [list ::ms::dialog::color::RGB] \
+                                                      -command [list ::ms::dialog::colorchooser::RGB] \
                                                      -datatype posinteger \
                                               -exportselection 1 \
                                                          -font NormalFont \
@@ -291,7 +291,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             spinbox .colorchooser.blue_value       -charwidth 4 \
                                                        -class TSpinbox \
                                                        -cmenu {} \
-                                                     -command [list ::ms::dialog::color::RGB] \
+                                                     -command [list ::ms::dialog::colorchooser::RGB] \
                                                     -datatype posinteger \
                                              -exportselection 1 \
                                                         -font NormalFont \
@@ -325,7 +325,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             spinbox .colorchooser.hue_value       -charwidth 4 \
                                                       -class TSpinbox \
                                                       -cmenu {} \
-                                                    -command [list ::ms::dialog::color::HSB] \
+                                                    -command [list ::ms::dialog::colorchooser::HSB] \
                                                    -datatype posinteger \
                                             -exportselection 0 \
                                                        -font NormalFont \
@@ -360,7 +360,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             spinbox .colorchooser.saturation_value       -charwidth 4 \
                                                              -class TSpinbox \
                                                              -cmenu {} \
-                                                           -command [list ::ms::dialog::color::HSB] \
+                                                           -command [list ::ms::dialog::colorchooser::HSB] \
                                                           -datatype posinteger \
                                                    -exportselection 0 \
                                                               -font NormalFont \
@@ -395,7 +395,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             spinbox .colorchooser.brightness_value       -charwidth 4 \
                                                              -class TSpinbox \
                                                              -cmenu {} \
-                                                           -command [list ::ms::dialog::color::HSB] \
+                                                           -command [list ::ms::dialog::colorchooser::HSB] \
                                                           -datatype posinteger \
                                                    -exportselection 0 \
                                                               -font NormalFont \
@@ -430,7 +430,7 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             entry .colorchooser.hex_value       -charwidth 7 \
                                                     -class TEntry \
                                                     -cmenu {} \
-                                                  -command [list ::ms::dialog::color::Hexadecimal] \
+                                                  -command [list ::ms::dialog::colorchooser::Hexadecimal] \
                                                  -datatype hex \
                                           -exportselection 1 \
                                                      -font NormalFont \
@@ -607,36 +607,36 @@ proc ::ms::dialog::color::WM { parent_toplevel } {
             ######################
 
             # ButtonPress-1
-            .colorchooser.colorbox bind colorbox <ButtonPress-1> [list ::ms::dialog::color::Drag circle %y %x]
-            .colorchooser.colorbox bind colorbox <B1-Motion>     [list ::ms::dialog::color::Drag circle %y %x]
+            .colorchooser.colorbox bind colorbox <ButtonPress-1> [list ::ms::dialog::colorchooser::Drag circle %y %x]
+            .colorchooser.colorbox bind colorbox <B1-Motion>     [list ::ms::dialog::colorchooser::Drag circle %y %x]
 
-            .colorchooser.hue_bar bind hue_bar <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
-            .colorchooser.hue_bar bind hue_bar <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
+            .colorchooser.hue_bar bind hue_bar <ButtonPress-1> [list ::ms::dialog::colorchooser::Drag triangle %y]
+            .colorchooser.hue_bar bind hue_bar <B1-Motion>     [list ::ms::dialog::colorchooser::Drag triangle %y]
 
-            .colorchooser.triangle_marker_trough bind triangle_marker <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
-            .colorchooser.triangle_marker_trough bind triangle_marker <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
+            .colorchooser.triangle_marker_trough bind triangle_marker <ButtonPress-1> [list ::ms::dialog::colorchooser::Drag triangle %y]
+            .colorchooser.triangle_marker_trough bind triangle_marker <B1-Motion>     [list ::ms::dialog::colorchooser::Drag triangle %y]
 
-            _bind .colorchooser.triangle_marker_trough <ButtonPress-1> [list ::ms::dialog::color::Drag triangle %y]
-            _bind .colorchooser.triangle_marker_trough <B1-Motion>     [list ::ms::dialog::color::Drag triangle %y]
+            _bind .colorchooser.triangle_marker_trough <ButtonPress-1> [list ::ms::dialog::colorchooser::Drag triangle %y]
+            _bind .colorchooser.triangle_marker_trough <B1-Motion>     [list ::ms::dialog::colorchooser::Drag triangle %y]
 
             # MouseWheel
-            _bind .colorchooser.colorbox <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
-            _bind .colorchooser.colorbox <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+            _bind .colorchooser.colorbox <MouseWheel>         [list ::ms::dialog::colorchooser::MouseWheel %D 1]
+            _bind .colorchooser.colorbox <Control-MouseWheel> [list ::ms::dialog::colorchooser::MouseWheel %D 5]
 
-            _bind .colorchooser.hue_bar <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
-            _bind .colorchooser.hue_bar <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+            _bind .colorchooser.hue_bar <MouseWheel>         [list ::ms::dialog::colorchooser::MouseWheel %D 1]
+            _bind .colorchooser.hue_bar <Control-MouseWheel> [list ::ms::dialog::colorchooser::MouseWheel %D 5]
 
-            _bind .colorchooser.triangle_marker_trough <MouseWheel>         [list ::ms::dialog::color::MouseWheel %D 1]
-            _bind .colorchooser.triangle_marker_trough <Control-MouseWheel> [list ::ms::dialog::color::MouseWheel %D 5]
+            _bind .colorchooser.triangle_marker_trough <MouseWheel>         [list ::ms::dialog::colorchooser::MouseWheel %D 1]
+            _bind .colorchooser.triangle_marker_trough <Control-MouseWheel> [list ::ms::dialog::colorchooser::MouseWheel %D 5]
         }
         1   {
             # Set the markers on the colorbox and on the huebar.
-            ::ms::dialog::color::Set_Markers
+            ::ms::dialog::colorchooser::Set_Markers
         }
     }
 
     # Display the values.
-    ::ms::dialog::color::Display_Values
+    ::ms::dialog::colorchooser::Display_Values
 
     update idletasks
 
@@ -681,7 +681,7 @@ proc ::ms::dialog::color:Button { response } {
 #        The x coordinate is needed only for the *circle* type.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::Drag { type y { x 0 } } {
+proc ::ms::dialog::colorchooser::Drag { type y { x 0 } } {
     # Check the 'type' provided.
     switch -- $type {
         circle {
@@ -758,7 +758,7 @@ proc ::ms::dialog::color::Drag { type y { x 0 } } {
                                         -bordercolor $bordercolor;
 
     # Display the values.
-    ::ms::dialog::color::Display_Values
+    ::ms::dialog::colorchooser::Display_Values
 
     return ""
 }
@@ -776,7 +776,7 @@ proc ::ms::dialog::color::Drag { type y { x 0 } } {
 # speed    Should be a positive integer indicating how many hues to scroll per rotation unit.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::MouseWheel { amount speed } {
+proc ::ms::dialog::colorchooser::MouseWheel { amount speed } {
     # Transform the 'amount' provided in hue's steps.
     if { $amount < 0 } {
         set amount $speed
@@ -790,7 +790,7 @@ proc ::ms::dialog::color::MouseWheel { amount speed } {
     }
 
     # Change the colorbox image.
-    ::ms::dialog::color::Drag triangle [expr { $::ms::data(colorchooser,hue)+$amount}]
+    ::ms::dialog::colorchooser::Drag triangle [expr { $::ms::data(colorchooser,hue)+$amount}]
 }
 
 ####################################
@@ -812,7 +812,7 @@ proc ::ms::dialog::color::MouseWheel { amount speed } {
 #        *Args* is not needed in this procedure.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::Hexadecimal { args } {
+proc ::ms::dialog::colorchooser::Hexadecimal { args } {
     # Get the current hexadecimal value.
     set ::ms::data(colorchooser,hexadecimal) [.colorchooser.hex_value get]
 
@@ -856,10 +856,10 @@ proc ::ms::dialog::color::Hexadecimal { args } {
     }
 
     # Put the color on the wheel.
-    ::ms::dialog::color::Set_Markers
+    ::ms::dialog::colorchooser::Set_Markers
 
     # Display the values.
-    ::ms::dialog::color::Display_Values
+    ::ms::dialog::colorchooser::Display_Values
 }
 
 ## HSB
@@ -875,7 +875,7 @@ proc ::ms::dialog::color::Hexadecimal { args } {
 #        *Args* is not needed in this procedure.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::HSB { args } {
+proc ::ms::dialog::colorchooser::HSB { args } {
     # Get the current hue, saturation and brightness values.
     set ::ms::data(colorchooser,hue)        [.colorchooser.hue_value get]
     set ::ms::data(colorchooser,saturation) [.colorchooser.saturation_value get]
@@ -896,10 +896,10 @@ proc ::ms::dialog::color::HSB { args } {
                                                                     $::ms::data(colorchooser,blue)];
 
     # Put the color on the wheel.
-    ::ms::dialog::color::Set_Markers
+    ::ms::dialog::colorchooser::Set_Markers
 
     # Display the values.
-    ::ms::dialog::color::Display_Values
+    ::ms::dialog::colorchooser::Display_Values
 }
 
 ## RGB
@@ -914,7 +914,7 @@ proc ::ms::dialog::color::HSB { args } {
 #        *Args* is not needed in this procedure.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::RGB { args } {
+proc ::ms::dialog::colorchooser::RGB { args } {
     # Get the current red, green and blue values.
     set ::ms::data(colorchooser,red)   [.colorchooser.red_value   get]
     set ::ms::data(colorchooser,green) [.colorchooser.green_value get]
@@ -960,10 +960,10 @@ proc ::ms::dialog::color::RGB { args } {
                                                                     $::ms::data(colorchooser,blue)];
 
     # Put the color on the wheel.
-    ::ms::dialog::color::Set_Markers
+    ::ms::dialog::colorchooser::Set_Markers
 
     # Display the values.
-    ::ms::dialog::color::Display_Values
+    ::ms::dialog::colorchooser::Display_Values
 }
 
 #################################
@@ -977,7 +977,7 @@ proc ::ms::dialog::color::RGB { args } {
 # Position the circle and triangle markers objects
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::Set_Markers {} {
+proc ::ms::dialog::colorchooser::Set_Markers {} {
     # Trasform the 'saturation' and 'brightness' values into coordinates upon the colorbox image.
     set saturation [expr { round(360-$::ms::data(colorchooser,saturation)*3.6) }]
     set brightness [expr { round($::ms::data(colorchooser,brightness)*3.6) }]
@@ -1016,7 +1016,7 @@ proc ::ms::dialog::color::Set_Markers {} {
 # Display the red, green, blue, hue, saturation, brightness and hexadecimal values.
 #
 # It doesn't return anything.
-proc ::ms::dialog::color::Display_Values {} {
+proc ::ms::dialog::colorchooser::Display_Values {} {
     .colorchooser.red_value        set $::ms::data(colorchooser,red)
     .colorchooser.green_value      set $::ms::data(colorchooser,green)
     .colorchooser.blue_value       set $::ms::data(colorchooser,blue)
