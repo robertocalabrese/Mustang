@@ -162,7 +162,7 @@ proc ::ms::dialog::Command { args } {
                     set ::ms::data(colorchooser,bordercolor) [::ms::Black_Or_White $hexadecimal]
 
                     # Launch the colorchooser window maker.
-                    ::ms::dialog::color::WM $parent_toplevel
+                    ::ms::dialog::colorchooser::WM $parent_toplevel
 
                     # Setting a local grab on the colorchooser window.
                     _grab .colorchooser
@@ -238,7 +238,7 @@ proc ::ms::dialog::Command { args } {
                     set ::ms::data(fontchooser,underline)  $underline
 
                     # Launch the font chooser window maker.
-                    ::ms::dialog::font::WM $parent_toplevel
+                    ::ms::dialog::fontchooser::WM $parent_toplevel
 
                     # Setting a local grab on the fontchooser window.
                     _grab .fontchooser
