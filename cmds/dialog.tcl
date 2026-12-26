@@ -63,7 +63,6 @@
 #   [text](https:\\...)  --> Link to an internet page.
 #   [text](/wiki/...)    --> Link to another file in the wiki.
 package provide ::ms::dialog 0.1
-package require ::ms::dialog::color 0.1
 
 # Create the mustang **dialog** package.
 namespace eval ::ms::dialog {}
