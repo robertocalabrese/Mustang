@@ -642,7 +642,17 @@ proc ::ms::dialog::colorchooser::WM { parent_toplevel } {
 
     # Raise the 'colorchooser' window.
     _wm deiconify .colorchooser
-    raise .colorchooser
+    _raise .colorchooser
+
+    # Check the windowing system.
+    switch -- $::ms::data(windowingsystem) {
+        win32 {
+            # Ensure that the colorchooser window is the topmost window.
+            if { [lindex [_wm stackorder .] end] ne ".colorchooser" } {
+                _wm attributes .colorchooser -topmost 1
+            }
+        }
+    }
 
     # Set the focus on the Ok button.
     _focus -force .colorchooser.ok_button
