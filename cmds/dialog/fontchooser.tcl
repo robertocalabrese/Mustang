@@ -537,7 +537,17 @@ proc ::ms::dialog::fontchooser::WM { parent_toplevel } {
 
     # Raise the 'fontchooser' window.
     _wm deiconify .fontchooser
-    raise .fontchooser
+    _raise .fontchooser
+
+    # Check the windowing system.
+    switch -- $::ms::data(windowingsystem) {
+        win32 {
+            # Ensure that the fontchooser window is the topmost window.
+            if { [lindex [_wm stackorder .] end] ne ".fontchooser" } {
+                _wm attributes .fontchooser -topmost 1
+            }
+        }
+    }
 
     # Set the focus on the Ok button.
     _focus -force .fontchooser.ok_button
