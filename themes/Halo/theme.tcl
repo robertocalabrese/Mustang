@@ -1626,6 +1626,42 @@ namespace eval ttk::theme::Halo {
 
         ########################
         ##                    ##
+        ##     TEXT ERROR     ##
+        ##                    ##
+        ########################
+
+        # Note: The layout is useless because the text widget doesn't understand styles, at least not natively.
+
+        # Note: 'borderwidth', 'columns', 'cursor', 'font', 'inactiveselectbackground', 'insertborderwidth', 'padding',
+        #       'relief', 'rows' and 'selectborderwidth' will not follow any mapping rules.
+        #       They are not supposed to change when the widget state changes.
+
+        # No layout
+
+        # Normal state
+        style configure TextError               -background White \
+                                               -bordercolor Bordercolor \
+                                               -borderwidth 1 \
+                                                   -columns 80 \
+                                                    -cursor xterm \
+                                                      -font NormalFont \
+                                                -foreground TextAlternate \
+                                  -inactiveselectbackground FieldbackgroundFocus \
+                                          -insertbackground TextAlternate \
+                                         -insertborderwidth 0 \
+                                                   -padding [list 5p 5p] \
+                                                    -relief solid \
+                                                      -rows 4 \
+                                          -selectbackground FieldbackgroundFocus \
+                                         -selectborderwidth 0 \
+                                          -selectforeground FieldbackgroundFocusText \
+                                           -shellbackground Background;
+
+        # Mapping
+        style map TextError -bordercolor [list hover Accent]
+
+        ########################
+        ##                    ##
         ##     TOOLBUTTON     ##
         ##                    ##
         ########################
