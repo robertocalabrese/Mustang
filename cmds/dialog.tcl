@@ -197,45 +197,129 @@ proc ::ms::dialog::Command { args } {
                         ::ms::Error "Invalid font, '$font'." $caller_info
                     }
 
-                    # Retrieve the font data.
-                    set fontdata   [_font configure $font]
-                    set family     [lindex $fontdata 1]
-                    set size       [lindex $fontdata 3]
-                    set weight     [lindex $fontdata 5]
-                    set slant      [lindex $fontdata 7]
-                    set underline  [lindex $fontdata 9]
-                    set overstrike [lindex $fontdata 11]
+                    # Set the font 'families' list.
+                    set ::ms::data(fontchooser,families) [lsort -dictionary -unique [_font families]]
 
-                    # Get the font style.
-                    switch -- $weight {
-                        normal {
-                            switch -- $slant {
-                                roman  { set style "Regular" }
-                                italic { set style "Italic" }
-                            }
+                    # Set the font 'sizes' list
+                    set ::ms::data(fontchooser,sizes) [list 6 7 8 9 10 11 12 14 16 18 20 22 24 26 28 32 36 48 72]
+
+                    # Set the font 'previews' list (translated in the current language).
+                    set ::ms::data(fontchooser,previews) [list [::msgcat::mc Lowercase] \
+                                                               [::msgcat::mc Numbers] \
+                                                               [::msgcat::mc Symbols] \
+                                                               [::msgcat::mc Uppercase]];
+
+                    # Set the font 'effects' list (translated in the current language).
+                    set ::ms::data(fontchooser,effects) [list [::msgcat::mc Both] \
+                                                              [::msgcat::mc None] \
+                                                              [::msgcat::mc Strikeout] \
+                                                              [::msgcat::mc Underline]];
+
+                    # Set the font 'styles' list (translated in the current language).
+                    set ::ms::data(fontchooser,styles) [list [::msgcat::mc Bold] \
+                                                             [::msgcat::mc "Bold Italic"] \
+                                                             [::msgcat::mc Italic] \
+                                                             [::msgcat::mc Regular]];
+
+                    # Check the maximum number of characters of the translated 'effects' list.
+                    set maxlength 0
+                    set index     0
+                    while { $index < 4 } {
+                        set length [string length [lindex $::ms::data(fontchooser,effects) $index]]
+
+                        if { $length > $maxlength } {
+                            set maxlength $length
                         }
-                        default {
-                            switch -- $slant {
-                                roman  { set style "Bold" }
-                                italic { set style "Bold Italic" }
-                            }
-                        }
+
+                        incr index
                     }
+                    set ::ms::data(fontchooser,effects,maxlength) $maxlength
+
+                    # Check the maximum number of characters of the translated 'previews' list.
+                    set maxlength 0
+                    set index     0
+                    while { $index < 4 } {
+                        set length [string length [lindex $::ms::data(fontchooser,previews) $index]]
+
+                        if { $length > $maxlength } {
+                            set maxlength $length
+                        }
+
+                        incr index
+                    }
+                    set ::ms::data(fontchooser,previews,maxlength) $maxlength
+
+                    # Check the maximum number of characters of the translated 'styles' list.
+                    set maxlength 0
+                    set index     0
+                    while { $index < 4 } {
+                        set length [string length [lindex $::ms::data(fontchooser,styles) $index]]
+
+                        if { $length > $maxlength } {
+                            set maxlength $length
+                        }
+
+                        incr index
+                    }
+                    set ::ms::data(fontchooser,styles,maxlength) $maxlength
+
+                    # Retrieve the font data.
+                    set fontdata  [_font configure $font]
+                    set family    [lindex $fontdata 1]
+                    set size      [lindex $fontdata 3]
+                    set weight    [lindex $fontdata 5]
+                    set slant     [lindex $fontdata 7]
+                    set underline [lindex $fontdata 9]
+                    set strikeout [lindex $fontdata 11]
 
                     # Set the preview font.
                     font create FontChooser_Preview     -family $family \
-                                                    -overstrike $overstrike \
+                                                    -overstrike $strikeout \
                                                           -size $size \
                                                          -slant $slant \
                                                      -underline $underline \
                                                         -weight $weight;
 
                     # Register the font data.
-                    set ::ms::data(fontchooser,family)     $family
-                    set ::ms::data(fontchooser,overstrike) $overstrike
-                    set ::ms::data(fontchooser,size)       $size
-                    set ::ms::data(fontchooser,style)      $style
-                    set ::ms::data(fontchooser,underline)  $underline
+                    set ::ms::data(fontchooser,family) $family
+                    set ::ms::data(fontchooser,size)   $size
+
+                    switch -- $weight {
+                        normal {
+                            switch -- $slant {
+                                roman  { set ::ms::data(fontchooser,style) [lindex $::ms::data(fontchooser,styles) 3] }
+                                italic { set ::ms::data(fontchooser,style) [lindex $::ms::data(fontchooser,styles) 2] }
+                            }
+                        }
+                        default {
+                            switch -- $slant {
+                                roman  { set ::ms::data(fontchooser,style) [lindex $::ms::data(fontchooser,styles) 0] }
+                                italic { set ::ms::data(fontchooser,style) [lindex $::ms::data(fontchooser,styles) 1] }
+                            }
+                        }
+                    }
+
+                    switch -- [string cat $strikeout $underline] {
+                        00  { set ::ms::data(fontchooser,effect) [lindex $::ms::data(fontchooser,effects) 1] }
+                        01  { set ::ms::data(fontchooser,effect) [lindex $::ms::data(fontchooser,effects) 3] }
+                        10  { set ::ms::data(fontchooser,effect) [lindex $::ms::data(fontchooser,effects) 2] }
+                        11  { set ::ms::data(fontchooser,effect) [lindex $::ms::data(fontchooser,effects) 0] }
+                    }
+
+                    switch -- [info exists ::ms::data(fontchooser,preview_text)] {
+                        0   {
+                            set ::ms::data(fontchooser,preview_name) "Lowercase"
+                            set ::ms::data(fontchooser,preview_text) "abcdefghijklmnopqrstuvwxyz"
+                        }
+                        1   {
+                            switch -- $::ms::data(fontchooser,preview_text) {
+                                "abcdefghijklmnopqrstuvwxyz" { set ::ms::data(fontchooser,preview_name) [lindex $::ms::data(fontchooser,previews) 0] }
+                                "0123456789"                 { set ::ms::data(fontchooser,preview_name) [lindex $::ms::data(fontchooser,previews) 1] }
+                                "!?@#$%&<>^_-+*:;,.="        { set ::ms::data(fontchooser,preview_name) [lindex $::ms::data(fontchooser,previews) 2] }
+                                "ABCDEFGHIJKLMNOPQRSTUVWXYZ" { set ::ms::data(fontchooser,preview_name) [lindex $::ms::data(fontchooser,previews) 3] }
+                            }
+                        }
+                    }
 
                     # Launch the font chooser window maker.
                     ::ms::dialog::fontchooser::WM $parent_toplevel
