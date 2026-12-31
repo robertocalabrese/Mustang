@@ -1598,7 +1598,7 @@ namespace eval ttk::theme::Halo {
 
         # Normal state
         style configure Text               -background White \
-                                          -bordercolor Background \
+                                          -bordercolor Bordercolor \
                                           -borderwidth 0 \
                                               -columns 80 \
                                                -cursor xterm \
