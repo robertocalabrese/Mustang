@@ -1292,7 +1292,7 @@ proc ::ms::Init {} {
             # Set the graphic user interface (GUI) currently in use in the Linux distribution .
             # The first element is the name of the desktop environment or window manager in use while the second element
             # is the GUI type, either the word 'DE' for desktop environments or 'WM' for window managers.
-            set options [list -e | {*}[auto_execok grep] -E -i "awesome|bspwm|budgie-desktop|cinnamon-session|cosmic-launcher|dwm|enlightenment_start|gala|gnome-session|hyprland|i3|mango|mate-session|niri|niri-session|openbox-session|qtile|river|startdde|startlxde|startlxqt|startkde|startplasma|startplasma-x11|startplasma-way|startplasma-wayland|startxfce|startxfce2|startxfce3|startxfce4|sway|xmonad"]
+            set options [list -e | {*}[auto_execok grep] -E -i "awesome|bspwm|budgie-desktop|cinnamon-session|cosmic-launcher|dwm|enlightenment_start|gala|gnome-session|i3|mango|mate-session|niri|niri-session|openbox-session|qtile|river|startdde|start-hyprland|startlxde|startlxqt|startkde|startplasma|startplasma-x11|startplasma-way|startplasma-wayland|startxfce|startxfce2|startxfce3|startxfce4|sway|xmonad"]
             try {
                 exec {*}[auto_execok ps] {*}$options
             } on error {} {
@@ -1311,7 +1311,6 @@ proc ::ms::Init {} {
                             enlightenment_start { set ::ms::machine(os,GUI) [list Enlightenment DE] }
                             gala                { set ::ms::machine(os,GUI) [list Pantheon      DE] }
                             gnome-session       { set ::ms::machine(os,GUI) [list Gnome         DE] }
-                            hyprland            { set ::ms::machine(os,GUI) [list Hyprland      WM] }
                             i3                  { set ::ms::machine(os,GUI) [list i3            WM] }
                             mango               { set ::ms::machine(os,GUI) [list MangoWM       WM] }
                             mate-session        { set ::ms::machine(os,GUI) [list Mate          DE] }
@@ -1321,6 +1320,7 @@ proc ::ms::Init {} {
                             qtile               { set ::ms::machine(os,GUI) [list Qtile         WM] }
                             river               { set ::ms::machine(os,GUI) [list River         WM] }
                             startdde            { set ::ms::machine(os,GUI) [list Deepin        DE] }
+                            start-hyprland      { set ::ms::machine(os,GUI) [list Hyprland      WM] }
                             startlxde           { set ::ms::machine(os,GUI) [list LXDE          DE] }
                             startlxqt           { set ::ms::machine(os,GUI) [list LXQT          DE] }
                             startkde            { set ::ms::machine(os,GUI) [list KDE           DE] }
@@ -1339,6 +1339,11 @@ proc ::ms::Init {} {
                     }
                 }
             }
+
+            # Reset the 'errorInfo' value to clean the 'grep' error 'child process exited abnormally'.
+            # 'Grep' generates an empty string for each word provided (awesome, bspwm, gnome-session, ...)
+            # that it doesn't found. In Tcl this is interpreted as an error even if it isn't, so we clean it up.
+            set ::errorInfo ""
 
             # Set the Linux distribution display manager ('x11' or 'wayland').
             switch -- [info exists ::env(WAYLAND_DISPLAY)] {
@@ -5433,28 +5438,6 @@ proc ::ms::Convert_Measure { measure { to "" } { fallback invalid } } {
     }
 }
 
-## Error
-#
-# The mustang error dialog.
-#
-# Where:
-#
-# message       Should be the error message to display to the user.
-#
-# caller_info   Optional. Should be the location of the command that generated the error.
-#               For user related errors, this value should be the empty string.
-#
-#               If not provided, default to the empty string.
-#
-# It doesn't return anything.
-proc ::ms::Error { message { caller_info "" } } {
-    # For the time being, just show the error message and the caller information (if any)
-    # on the terminal standard output channel.
-    chan puts stdout "$message"
-    chan puts stdout "$caller_info"
-    exit 1
-}
-
 ## Escape
 #
 # Set the last valid value as the current value.
@@ -6477,6 +6460,428 @@ proc ::ms::RGB_HSB { red green blue } {
     }
 
     return [list $hue $saturation $brightness]
+}
+
+############################
+##                        ##
+##     ERROR HANDLERS     ##
+##                        ##
+############################
+
+## bgerror
+#
+# Post the mustang background error window.
+#
+# Where:
+#
+# message   Should be the background error message to display.
+#           This is normally delivered by Tcl whenever a background error happens.
+#
+# flag      Optional, should be a boolean value.
+#           Used internally by Mustang on MacOS system to display the dialog
+#           window as an after task.
+#
+#           ATTENTION: Do not provide it if you don't know what you're doing.
+#                      This option is intended for internal use only.
+#
+#           If not provided, defaults to '1'.
+#
+# Depending on the user response, three things may happen:
+#   - If the user presses the 'Quit' button the entire application will close.
+#
+#   - If the user presses the 'Cancel' button, the 'Escape' key or closes the window,
+#     the focus will return to the application and the background error window will be destroyed.
+#
+#   - If the user presses the 'Save' button, the errorinfo will be logged to a file choosed by the user.
+#     After that the background error window will be closed and the focus will return to the application.
+proc bgerror { message { flag 1 } } {
+    # On 'Aqua' we cannot display the dialog if the background error occurs in an idle task
+    # being processed inside of 'NSView drawRect'. In that case we post the dialog as an
+    # after task instead.
+    set windowingsystem [tk windowingsystem]
+    switch -- $windowingsystem {
+        aqua {
+            switch -- $flag {
+                1   {
+                    after 500 [list bgerror "$message" 0]
+                    return ""
+                }
+            }
+        }
+    }
+
+    # Safeguard.
+    unset -nocomplain ::wait_for_user_response
+
+    # Get the current focussed widget (soon the previous one).
+    set previous_focus [focus]
+
+    # Get the parent toplevel of the current focussed widget.
+    switch -- $previous_focus {
+        ""      { set parent_toplevel . }
+        default { set parent_toplevel [winfo toplevel $previous_focus] }
+    }
+
+    # Get the current grab window, if any (soon the previous one).
+    set previous_grab_window [grab current $parent_toplevel]
+    switch -- [winfo exists $previous_grab_window] {
+        1   { set previous_grab_status [grab status $previous_grab_window] }
+    }
+
+    # Create the background error window.
+    destroy  .bgerror
+    toplevel .bgerror -class ErrorDialog
+
+    # Hide the background error window during it's construction.
+    wm withdraw .bgerror
+
+    # Setting the background error window characteristics.
+    switch -- $windowingsystem {
+        aqua { ::tk::unsupported::MacWindowStyle style .bgerror moveableAlert {} }
+        x11  { wm attributes .bgerror -type dialog }
+    }
+
+    wm attributes .bgerror -topmost 1
+    wm group      .bgerror $parent_toplevel
+    wm transient  .bgerror $parent_toplevel
+    wm iconname   .bgerror ErrorDialog
+    wm minsize    .bgerror 800 300
+    wm resizable  .bgerror 0 0
+    wm protocol   .bgerror WM_DELETE_WINDOW [list set ::wait_for_user_response cancel]
+    wm title      .bgerror [::msgcat::mc "Background Error"]
+
+    # 1. Create the top zone.
+
+    ::ttk::frame .bgerror.top
+
+    ::ttk::label .bgerror.top.text       -anchor left \
+                                        -justify left \
+                                      -takefocus 0 \
+                                           -text [list "Error: $message"] \
+                                   -textvariable "" \
+                                      -underline -1 \
+                                     -wraplength 1000;
+
+    ::ttk::label .bgerror.top.image    -anchor left \
+                                     -compound image \
+                                        -image $::ms::svg(error) \
+                                    -takefocus 0;
+
+    # 2. Create the middle zone (only if needed).
+
+    # Check if there are other infos to show other than the error message.
+    switch -- $::errorInfo {
+        ""      {}
+        default {
+            # Create the text container.
+            ::ttk::frame .bgerror.details
+
+            # Create the text widget.
+            # Note: We currently don't know if the text package has been loaded or not.
+            #       We first try to use the mustang one, if it fails we use the Tk original one.
+            try {
+                text .bgerror.details.text         -columns 40 \
+                                           -exportselection 1 \
+                                                    -relief flat \
+                                                      -rows 7 \
+                                                 -scrollbar y \
+                                                     -style TextError \
+                                                 -takefocus 0 \
+                                                      -wrap word;
+            } on error {} {
+                text .bgerror.details.text           -autoseparators 1 \
+                                                         -background #ffffff \
+                                                        -blockcursor 0 \
+                                                        -borderwidth 0 \
+                                                             -cursor xterm \
+                                                            -endline {} \
+                                                    -exportselection 1 \
+                                                               -font TkDefaultFont \
+                                                         -foreground #1f1c1b \
+                                                             -height 7 \
+                                                -highlightbackground #b9b9b9 \
+                                                     -highlightcolor #b9b9b9 \
+                                                 -highlightthickness 1 \
+                                           -inactiveselectbackground #bfdfff \
+                                                   -insertbackground #1f1c1b \
+                                                  -insertborderwidth 0 \
+                                                      -insertofftime 300 \
+                                                       -insertontime 600 \
+                                                   -insertunfocussed none \
+                                                        -insertwidth 2 \
+                                                            -maxundo 0 \
+                                                               -padx [list 5p 5p] \
+                                                               -pady [list 5p 5p] \
+                                                             -relief flat \
+                                                   -selectbackground #bfdfff \
+                                                  -selectborderwidth 0 \
+                                                   -selectforeground #595959 \
+                                                            -setgrid 0 \
+                                                          -startline {} \
+                                                              -state normal \
+                                                          -takefocus 0 \
+                                                              -width 40 \
+                                                               -wrap word \
+                                                     -xscrollcommand {} \
+                                                     -yscrollcommand [list .bgerror.details.y set];
+
+                # Create the vertical scrollbar linked to the text widget.
+                # Note: We currently don't know if the scrollbar package has been loaded or not.
+                #       We first try to use the mustang one, if it fails we use the Tk original one.
+                try {
+                    _ttk_scrollbar   .bgerror.details.y   -command [list .bgerror.details.text yview] \
+                                                           -cursor arrow \
+                                                           -orient vertical  \
+                                                            -style TScrollbar \
+                                                        -takefocus 0;
+                } on error {} {
+                    ::ttk::scrollbar .bgerror.details.y   -command [list .bgerror.details.text yview] \
+                                                           -cursor arrow \
+                                                           -orient vertical  \
+                                                            -style TScrollbar \
+                                                        -takefocus 0;
+                }
+
+                # Pack the vertical scrollbar.
+                pack .bgerror.details.y -side right -fill y
+
+                # Insert the ulterior infos into the text widget.
+                .bgerror.details.text insert     0.0 $::errorInfo
+                .bgerror.details.text mark set   insert 0.0
+                .bgerror.details.text configure  -state disabled
+            } on ok {} {
+                # Insert the ulterior infos into the text widget.
+                .bgerror.details.text insert     0.0 $::errorInfo
+                .bgerror.details.text mark set   insert 0.0
+                .bgerror.details.text configure  -state readonly
+
+                # Check the windowing system.
+                switch -- $windowingsystem {
+                    aqua { .bgerror.details.text configure -columns 40 }
+                }
+            }
+        }
+    }
+
+    # 3. Create the bottom zone.
+
+    ::ttk::separator .bgerror.separator
+
+    ::ttk::frame .bgerror.buttons
+
+    ::ttk::button .bgerror.buttons.cancel -command [list set ::wait_for_user_response cancel] \
+                                          -default normal \
+                                             -text [list [::msgcat::mc Cancel]];
+
+    ::ttk::button .bgerror.buttons.save -command [list set ::wait_for_user_response save] \
+                                        -default normal \
+                                           -text [list [::msgcat::mc Save]];
+
+    ::ttk::button .bgerror.buttons.quit -command [list set ::wait_for_user_response quit] \
+                                        -default active \
+                                           -text [list [::msgcat::mc Quit]];
+
+    # 4. Pack every widget created.
+    pack .bgerror.top.image -padx [list 0 20p] \
+                            -side left;
+
+    pack .bgerror.top.text -side left
+
+    pack .bgerror.top -anchor nw \
+                      -expand true \
+                        -fill x \
+                        -padx [list 10p 10p] \
+                        -pady [list 20p 10p] \
+                        -side top;
+
+    # Check if there are other infos to show other than the error message.
+    switch -- $::errorInfo {
+        ""      {}
+        default {
+            pack .bgerror.details.text -expand true \
+                                         -fill both \
+                                         -side left;
+
+            pack .bgerror.details -expand true \
+                                    -fill both \
+                                    -padx [list 10p 10p] \
+                                    -pady [list 10p 10p] \
+                                    -side top;
+        }
+    }
+
+    pack .bgerror.separator -fill x \
+                            -padx [list 10p 10p] \
+                            -pady [list 10p 10p] \
+                            -side top;
+
+    pack .bgerror.buttons.quit -padx [list 10p 10p] \
+                               -pady [list 0   10p] \
+                               -side right;
+
+    pack .bgerror.buttons.save -padx [list 10p 10p] \
+                               -pady [list 0   10p] \
+                               -side right;
+
+    pack .bgerror.buttons.cancel -padx [list 10p 10p] \
+                                 -pady [list 0   10p] \
+                                 -side left;
+
+    pack .bgerror.buttons -fill both \
+                          -side top;
+
+    # 5. Bindings
+
+    # ButtonPress-1
+    bind .bgerror.details.text <ButtonPress-1> [list focus %W]
+
+    # Escape
+    bind .bgerror <Escape> [list set ::wait_for_user_response cancel]
+
+    # Cancel button
+    bind .bgerror.buttons.cancel <KeyPress-Return>   [list set ::wait_for_user_response cancel]
+    bind .bgerror.buttons.cancel <KeyPress-KP_Enter> [list set ::wait_for_user_response cancel]
+    bind .bgerror.buttons.cancel <KeyPress-space>    [list set ::wait_for_user_response cancel]
+
+    # Quit button
+    bind .bgerror.buttons.quit <KeyPress-Return>   [list set ::wait_for_user_response quit]
+    bind .bgerror.buttons.quit <KeyPress-KP_Enter> [list set ::wait_for_user_response quit]
+    bind .bgerror.buttons.quit <KeyPress-space>    [list set ::wait_for_user_response quit]
+
+    # Save button
+    bind .bgerror.buttons.save <KeyPress-Return>   [list set ::wait_for_user_response save]
+    bind .bgerror.buttons.save <KeyPress-KP_Enter> [list set ::wait_for_user_response save]
+    bind .bgerror.buttons.save <KeyPress-space>    [list set ::wait_for_user_response save]
+
+    # 6. Finalizations.
+
+    update idletasks
+
+    # Raise the background error window.
+    wm deiconify .bgerror
+    raise .bgerror
+
+    # Check the windowing system.
+    switch -- $windowingsystem {
+        win32 {
+            # Ensure that the background error window is the topmost window.
+            if { [lindex [wm stackorder .] end] ne ".bgerror" } {
+                wm attributes .bgerror -topmost 1
+            }
+        }
+    }
+
+    # Focus the 'Quit' button.
+    focus -force .bgerror.buttons.quit
+
+    # Release the previous grab (if any) and set a local grab on the background error window.
+    switch -- $previous_grab_window {
+        ""      {}
+        default { grab release $previous_grab_window }
+    }
+    grab .bgerror
+
+    # Wait for the user response.
+    vwait ::wait_for_user_response
+
+    # Release the grab.
+    grab release .bgerror
+
+    # 7. Check the user response.
+
+    switch -- $::wait_for_user_response {
+        quit { exit 1 }
+        save {
+            # Check the OS platform.
+            switch -- $::tcl_platform(platform) {
+                windows { set allFiles "*.*" }
+                default { set allFiles "*"   }
+            }
+
+            # Set the file types.
+            set types [list [list [::msgcat::mc "Log Files"]  .log] \
+                            [list [::msgcat::mc "Text Files"] .txt] \
+                            [list [::msgcat::mc "All Files"]  $allFiles]];
+
+            # Get the log filename.
+            set filename [tk_getSaveFile            -title [::msgcat::mc "Select Log File"] \
+                                                -filetypes $types \
+                                         -defaultextension .log \
+                                                   -parent .bgerror];
+            # Save the log.
+            switch -- $filename {
+                ""      {}
+                default {
+                    try {
+                        open $filename w
+                    } on error { errortext errorcode } {
+                        chan puts stderr "$errortext"
+                        chan puts stderr "The error wasn't logged. Exit..."
+                    } on ok { channel } {
+                        chan puts  -nonewline $channel $::errorInfo
+                        chan flush $channel
+                        chan close $channel
+                    }
+                }
+            }
+        }
+    }
+
+    # Check if there is a previous grabbed window.
+    switch -- $previous_grab_window {
+        ""      {}
+        default {
+            # Check if the previous grabbed window still exists and that it's also currently mapped.
+            if { [winfo exists $previous_grab_window] && [winfo ismapped $previous_grab_window] } {
+                # Restore the previous grab.
+                switch -- $previous_grab_status {
+                    global { _grab -global $previous_grab_window }
+                    local  { _grab $previous_grab_window }
+                }
+            }
+        }
+    }
+
+    # Restore the previous focus, if any.
+    switch -- $previous_focus {
+        ""      {}
+        default { focus -force $previous_focus }
+    }
+
+    # Destroy the background error window.
+    destroy .bgerror
+
+    return ""
+}
+
+## Error
+#
+# Post the mustang error window.
+#
+# Where:
+#
+# message       Should be the error message to display to the user.
+#
+# caller_info   Should be the location on the developer code of the command that
+#               generated the error.
+#               For user related errors, this value should be the empty string.
+#
+# flag          Optional, should be a boolean value.
+#               Used internally by Mustang on MacOS system to display the dialog
+#               window as an after task.
+#
+#               ATTENTION: Do not provide it if you don't know what you're doing.
+#                          This option is intended for internal use only.
+#
+#               If not provided, defaults to '1'.
+#
+# It doesn't return anything.
+proc ::ms::Error { message caller_info { flag 1 } } {
+    # For the time being, just show the error message and the caller information (if any)
+    # on the terminal standard output channel.
+    chan puts stdout "$message"
+    chan puts stdout "$caller_info"
+    exit 1
 }
 
 #*EOF*
