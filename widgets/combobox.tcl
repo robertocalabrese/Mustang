@@ -1343,7 +1343,7 @@
 #   combobox .cb1 -charwidth 11 \
 #                   -command [list ::AfterValidate] \
 #                  -datatype alnum \
-#                 -maxlength enabled1 \
+#                 -maxlength enabled \
 #                  -posthook [list ::Posthook] \
 #                   -prehook [list ::Prehook] \
 #                      -rows 4 \
@@ -1376,7 +1376,7 @@
 #   combobox .cb4 -charwidth 11 \
 #                   -command [list ::AfterValidate] \
 #                  -datatype alnum \
-#                 -maxlength enabled1 \
+#                 -maxlength enabled \
 #                  -posthook [list ::Posthook] \
 #                   -prehook [list ::Prehook] \
 #                      -rows 4 \
@@ -1409,7 +1409,7 @@
 #   combobox .cb7 -charwidth 11 \
 #                   -command [list ::AfterValidate] \
 #                  -datatype alnum \
-#                 -maxlength enabled1 \
+#                 -maxlength enabled \
 #                  -posthook [list ::Posthook] \
 #                   -prehook [list ::Prehook] \
 #                      -rows 4 \
@@ -3503,7 +3503,7 @@ proc ::ms::combobox::Pathname_Cmd { w cmd args } {
                             }
 
                             # Check if a new list of values has been provided.
-                            switch -- $new_value {
+                            switch -- $new_values {
                                 true {
                                     # Check if a list of values was provided.
                                     switch -- [llength $::ms::current($w,values)] {
@@ -5990,7 +5990,7 @@ proc ::ms::combobox::Unpost { w } {
                         try {
                             uplevel #0 [list $::ms::current($w,command) $w $::ms::data($w,current_value)]
                         } on error { errortext errorcode } {
-                            ::ms::Error "$errortext" $caller_info
+                            ::ms::Error "$errortext" ""
                         }
                     }
                 }
